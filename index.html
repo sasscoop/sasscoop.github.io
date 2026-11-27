@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAS COOP</title>
+<meta name="theme-color" content="#4a2a1a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: outil de travail sobre et fiable pour coopératives café-cacao
+IDEA: le registre papier du magasin, mais qui calcule tout seul
+PICTURE: l'outil lui-même — tuiles des modules, chiffres clés, fiches
+COLOUR and TYPE: brun cacao dominant, vert feuille en appui, jaune cabosse en accent; Archivo + Inter
+LAYOUT: tuiles d'accueil, barre latérale sur PC, menu défilant sur téléphone */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16100c);--panel:light-dark(#f4f1ee,#221912);--ink:light-dark(#1d1410,#f3ebe4);--mute:light-dark(#6d5f55,#b3a397);
+--cocoa:light-dark(#4a2a1a,#2b1a10);--cocoa2:light-dark(#6b3f27,#8a5a3c);--leaf:light-dark(#2f6b3a,#6fbf7c);--pod:#e3a21a;--red:light-dark(#b3261e,#ff8a80);--line:light-dark(#e4dbd3,#3a2d23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(26px,4vw,36px)}h2{font-size:22px}h3{font-size:17px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--cocoa2)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--pod);outline-offset:1px}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 4px;color:var(--mute)}
+label.chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px}
+.btn{min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;white-space:nowrap}
+.btn.pri{background:var(--cocoa);border-color:var(--cocoa);color:#fff}
+.btn.sm{min-height:36px;padding:5px 10px;font-size:14px}
+.btn.dng{color:var(--red)}
+.top{background:var(--cocoa);color:#fff;padding:12px max(4vw,14px);display:flex;gap:12px;align-items:center}
+.top img{width:40px;height:40px;border-radius:8px;object-fit:contain;background:#fff}
+.top b{font-family:Archivo,Inter,sans-serif;font-size:18px;display:block}.top small{opacity:.8;font-size:13px}
+.brand{margin-left:auto;font-family:Archivo,Inter,sans-serif;font-weight:800;color:var(--pod);font-size:15px;white-space:nowrap}
+.app{display:grid;grid-template-columns:1fr}
+nav{display:flex;gap:4px;overflow-x:auto;background:var(--panel);border-bottom:1px solid var(--line);padding:6px 8px;position:sticky;top:0;z-index:5}
+nav a{flex:none;padding:10px 14px;border-radius:9px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+nav a.on{background:var(--cocoa2);color:#fff}
+main{padding:clamp(16px,3vw,32px) max(4vw,14px) 60px;max-width:1240px;width:100%}
+@media(min-width:900px){.app{grid-template-columns:230px minmax(0,1fr)}nav{flex-direction:column;align-self:start;min-height:calc(100vh - 64px);border:0;border-right:1px solid var(--line);padding:14px 10px}nav a{padding:9px 14px}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row.end{justify-content:flex-end}.sp{flex:1}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.f2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.kpi{background:var(--panel);border-radius:14px;padding:16px}
+.kpi>span{font-size:14px;color:var(--mute);display:block}.kpi b{font-family:Archivo,Inter,sans-serif;font-size:clamp(22px,3vw,28px);white-space:nowrap}.kpi>small{display:block;color:var(--mute);font-size:13px}
+.kpi.big{background:var(--cocoa);color:#fff}.kpi.big>span,.kpi.big>small{color:#e9d8c9}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));margin:20px 0 8px}
+@media(max-width:600px){.tiles{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr 1fr}.kpi{padding:12px}.kpi b{font-size:19px;white-space:normal}.brand{display:none}}
+.tile{display:block;background:var(--panel);border-radius:16px;padding:16px;text-decoration:none;color:var(--ink);border:1px solid transparent;transition:border-color .2s,transform .2s}
+.tile:hover{border-color:var(--cocoa2);transform:translateY(-2px)}
+.tile svg{width:30px;height:30px;stroke:var(--cocoa2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile b{display:block;font-family:Archivo,Inter,sans-serif;font-size:clamp(18px,2.4vw,22px);line-height:1.15;margin:8px 0 4px}
+.tile span{color:var(--mute);font-size:14px;line-height:1.35;display:block}
+.tile em{font-style:normal;display:block;margin-top:8px;font-weight:700;font-size:14px;color:var(--cocoa2)}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+section{margin-top:28px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px;border-bottom:2px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink);background:var(--panel)}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:13px;font-weight:600;white-space:nowrap}
+.cacao{background:#f1e1d4;color:#5a321c}.cafe{background:#e3ecdc;color:#2f5a2c}.t-m{background:#fbeccb;color:#6b4a05}.t-p{background:#fde2df;color:#8c1d16}.t-r{background:#e3ecdc;color:#2f5a2c}.t-c{background:#e4e9f5;color:#25407a}
+.muted{color:var(--mute);font-size:14px}.ok{color:var(--leaf);font-weight:700}.ko{color:var(--red);font-weight:700}.open{color:var(--cocoa2);font-weight:700}
+.total{background:var(--panel);border-radius:12px;padding:14px;display:grid;gap:4px}
+.total .l{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.total .big{font-family:Archivo,Inter,sans-serif;font-size:26px;font-weight:800}
+.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-start;justify-content:center;padding:4vh 10px;z-index:20;overflow-y:auto}
+.modal[hidden]{display:none}
+.sheet{background:var(--bg);border-radius:16px;padding:20px;width:min(720px,100%);box-shadow:0 20px 60px #0006}
+.sheet.wide{width:min(980px,100%)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--leaf);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:30}
+#toast.show{opacity:1}
+.setup{max-width:760px;margin:0 auto;padding:32px 16px 60px}
+.hero{background:var(--cocoa);color:#fff;border-radius:18px;padding:24px;margin-bottom:20px;display:flex;gap:18px;align-items:center}
+.hero svg{flex:none;width:92px;height:92px}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+.note{background:var(--panel);border-left:4px solid var(--pod);padding:10px 14px;border-radius:8px;font-size:14px;margin:0 0 14px}
+.doc{background:#fff;color:#111;padding:28px;font:14px/1.5 Inter,sans-serif;border:1px solid #ddd;border-radius:6px}
+.doc table{font-size:13px}.doc th,.doc td{border:1px solid #999;padding:5px 7px;color:#111}.doc th{background:#eee}
+.doc .hd{display:flex;gap:14px;align-items:center;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:16px}
+.doc .hd img{width:64px;height:64px;object-fit:contain}
+.doc h2{text-align:center;text-decoration:underline;font-size:19px;margin:12px 0 18px}
+.doc .sig{display:flex;justify-content:space-between;margin-top:60px;font-weight:700;text-decoration:underline}
+.doc p{margin:0 0 12px}
+.doc img.just{max-width:100%;border:1px solid #ccc}
+#printzone{display:none}
+@media print{body>*:not(#printzone){display:none!important}#printzone{display:block}#printzone .doc{border:0;padding:0}}
+pre,.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}.stack tr.tot{background:var(--panel)}.hero{flex-direction:column;align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){#toast,.tile{transition:none}.tile:hover{transform:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="root"></div>
+<div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<div id="printzone"></div>
+<script>
+{
+const KEY='sascoop_v1';
+const PROD={cacao:'Cacao',cafe:'Café'};
+const DEF=()=>({cfg:{},pisteurs:[],planteurs:[],mandats:[],livraisons:[],achats:[],reglements:[],charg:[],depenses:[],caisse:[],inventaires:[]});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||DEF()}catch(e){S=DEF()}
+/* migrations des versions précédentes */
+{const d=DEF();for(const k in d)if(!S[k])S[k]=d[k];
+if(S.avances){S.mandats=S.mandats.concat(S.avances);delete S.avances}
+const old=S.achats.filter(a=>a.pid);if(old.length){S.livraisons=S.livraisons.concat(old.map(a=>({...a,who:a.pid})));S.achats=S.achats.filter(a=>!a.pid)}
+if(S.cfg.nom){const t=S.cfg.tare||{};if(!t.mode)S.cfg.tare={mode:'kg',label:'Tare',cacao:t.cacao??1,cafe:t.cafe??1};if(!S.cfg.certif)S.cfg.certif={on:false,list:'Rainforest Alliance, Fairtrade'}}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Mémoire pleine : faites une sauvegarde")}};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isNaN(n)?0:n};
+const fmt=n=>(Math.round(n*10)/10).toLocaleString('fr-FR');
+const F=n=>Math.round(n).toLocaleString('fr-FR')+' F';
+const KG=n=>fmt(n)+' kg';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dt=s=>{if(!s)return'';const[y,m,d]=s.split('-');return d+'/'+m+'/'+y.slice(2)};
+const dtl=s=>{if(!s)return'';const[y,m,d]=s.split('-');return d+'/'+m+'/'+y};
+const sum=(a,f)=>a.reduce((t,x)=>t+num(f(x)),0);
+const tag=p=>`<span class="tag ${p}">${PROD[p]}</span>`;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2400)};
+const TC=()=>S.cfg.tare||{mode:'kg',label:'Tare',cacao:1,cafe:1};
+const tLab=()=>TC().label||'Tare';
+const CERT=()=>S.cfg.certif?.on?(S.cfg.certif.list||'').split(',').map(s=>s.trim()).filter(Boolean):null;
+const ded=a=>a.brut&&num(a.brut)>num(a.net)?num(a.brut)-num(a.net):0;
+/* liv = livraison d'un pisteur (imputée sur son mandat) ; ach = achat direct à un planteur */
+const K={liv:{list:'livraisons',pers:'pisteurs',who:'Pisteur',title:'Livraison de pisteur'},ach:{list:'achats',pers:'planteurs',who:'Planteur',title:'Achat à un planteur'}};
+const person=(kind,id)=>S[K[kind].pers].find(p=>p.id===id)||{nom:'?'};
+const PI=id=>person('liv',id);
+/* ---- Montant en lettres ---- */
+const U=['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+const T=['','','vingt','trente','quarante','cinquante','soixante','soixante','quatre-vingt','quatre-vingt'];
+const u99=n=>{if(n<20)return U[n];const t=Math.floor(n/10),r=n%10;
+if(t===7||t===9)return T[t]+(t===7&&r===1?' et ':'-')+U[10+r];
+if(r===0)return t===8?'quatre-vingts':T[t];
+if(r===1&&t!==8)return T[t]+' et un';return T[t]+'-'+U[r]};
+const u999=n=>{const c=Math.floor(n/100),r=n%100;let s='';if(c){s=c===1?'cent':U[c]+' cent';if(!r&&c>1)s+='s'}if(r)s+=(s?' ':'')+u99(r);return s};
+const lettres=n=>{n=Math.round(Math.abs(n));if(!n)return'zéro';const out=[];
+for(const[v,w]of[[1e9,'milliard'],[1e6,'million']]){const q=Math.floor(n/v);if(q){out.push(u999(q)+' '+w+(q>1?'s':''));n%=v}}
+const k=Math.floor(n/1000);if(k){out.push(k===1?'mille':u999(k).replace(/(cent|vingt)s$/,'$1')+' mille');n%=1000}
+if(n)out.push(u999(n));return out.join(' ')};
+/* ---- Calculs ---- */
+const entrees=p=>[...S.achats,...S.livraisons].filter(a=>a.prod===p);
+const chargP=p=>S.charg.filter(c=>c.prod===p);
+const stock=p=>sum(entrees(p),a=>a.net)-sum(chargP(p),c=>c.poids)+sum(S.inventaires.filter(i=>i.prod===p),i=>i.ecart);
+const pmp=p=>{const k=sum(entrees(p),a=>a.net);return k?sum(entrees(p),a=>a.montant)/k:0};
+const depC=c=>sum(c.depenses||[],d=>d.montant);
+const calcC=c=>{const vente=num(c.poids)*num(c.prixv),cout=num(c.poids)*pmp(c.prod),dep=depC(c);return{vente,cout,dep,benef:vente-cout-dep}};
+const cpt=pid=>{const m=sum(S.mandats.filter(x=>x.pid===pid),x=>x.montant),l=S.livraisons.filter(x=>x.who===pid),
+pay=sum(S.reglements.filter(x=>x.pid===pid&&x.sens==='paye'),x=>x.montant),rem=sum(S.reglements.filter(x=>x.pid===pid&&x.sens==='rembourse'),x=>x.montant);
+return{m,kg:sum(l,x=>x.net),liv:sum(l,x=>x.montant),pay,rem,solde:m+pay-sum(l,x=>x.montant)-rem}};
+const soldeTxt=s=>s>0.5?`<span class="open">Reste à livrer ${F(s)}</span>`:s<-0.5?`<span class="ko">On lui doit ${F(-s)}</span>`:`<span class="ok">Soldé</span>`;
+const soldePlain=s=>s>0.5?'reste à livrer '+F(s):s<-0.5?'nous lui devons '+F(-s):'compte soldé';
+const byDate=(x,y)=>x.date<y.date?-1:x.date>y.date?1:(x.ts||0)-(y.ts||0);
+const sortD=a=>[...a].sort(byDate);
+const numJour=(kind,a)=>sortD(S[K[kind].list].filter(x=>x.date===a.date)).findIndex(x=>x.id===a.id)+1;
+/* Trésorerie : tous les mouvements d'argent */
+const flux=()=>[
+...S.caisse.map(x=>({date:x.date,ts:x.ts,lib:x.motif||(x.sens==='in'?'Entrée':'Sortie'),cat:'Caisse',v:x.sens==='in'?num(x.montant):-num(x.montant),id:x.id,k:'caisse'})),
+...S.mandats.map(x=>({date:x.date,ts:x.ts,lib:'Mandat — '+PI(x.pid).nom,cat:'Mandat',v:-num(x.montant)})),
+...S.achats.map(x=>({date:x.date,ts:x.ts,lib:'Achat planteur — '+person('ach',x.who).nom+' ('+KG(x.net)+')',cat:'Achat',v:-num(x.montant)})),
+...S.reglements.map(x=>({date:x.date,ts:x.ts,lib:(x.sens==='paye'?'Surplus payé — ':'Remboursement — ')+PI(x.pid).nom,cat:'Pisteur',v:x.sens==='paye'?-num(x.montant):num(x.montant)})),
+...S.charg.filter(c=>c.encaisse).map(c=>({date:c.date,ts:c.ts,lib:'Vente '+PROD[c.prod].toLowerCase()+' — '+(c.acheteur||''),cat:'Vente',v:calcC(c).vente})),
+...S.charg.filter(c=>depC(c)).map(c=>({date:c.date,ts:(c.ts||0)+1,lib:'Dépenses chargement — '+(c.acheteur||c.camion||''),cat:'Chargement',v:-depC(c)})),
+...S.depenses.map(x=>({date:x.date,ts:x.ts,lib:x.cat+(x.lib?' — '+x.lib:''),cat:'Dépense',v:-num(x.montant)}))].sort(byDate);
+/* ---- Icônes ---- */
+const IC={
+mandat:'<path d="M3 7h18v12H3z"/><path d="M3 11h18"/><path d="M7 15h4"/>',
+cart:'<path d="M3 4h2l2.5 11h11L21 8H6.2"/><circle cx="9.5" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.5.2 4 2 4.5 5"/>',
+pisteur:'<circle cx="12" cy="7" r="3.2"/><path d="M5 21c.6-4 3.4-6.5 7-6.5s6.4 2.5 7 6.5"/><path d="M16 4l3-1"/>',
+stock:'<path d="M3 10l9-6 9 6v10H3z"/><path d="M7 20v-6h10v6"/><path d="M7 17h10"/>',
+truck:'<path d="M2 6h12v10H2z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
+wallet:'<path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7l12-3v3"/><path d="M16 13h3"/>',
+receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+chart:'<path d="M4 20V10M9 20V6M14 20v-8M19 20V4"/>',
+book:'<path d="M5 4h11l3 3v13H5z"/><path d="M9 11h6M9 15h6M9 7h3"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
+const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+/* ---- Structure et paramètres ---- */
+const structFields=c=>{const t=c.tare||{mode:'kg',label:'Tare',cacao:1,cafe:1},ce=c.certif||{on:false,list:'Rainforest Alliance, Fairtrade'};return `
+<div class="f2">
+<div><label for="s-type">Type de structure</label><select id="s-type">${['Coopérative','Magasin / traitant','Exportateur','Autre'].map(x=>`<option ${c.type===x?'selected':''}>${x}</option>`).join('')}</select></div>
+<div><label for="s-sigle">Sigle</label><input id="s-sigle" value="${esc(c.sigle)}" placeholder="SCOOP-BCCM"></div>
+</div>
+<div style="margin-top:12px"><label for="s-nom">Nom complet de la structure *</label><input id="s-nom" value="${esc(c.nom)}" placeholder="Société Coopérative le Bon Café-Cacao de Mahapleu"></div>
+<div class="f2" style="margin-top:12px">
+<div><label for="s-code">Code / agrément</label><input id="s-code" value="${esc(c.code)}"></div>
+<div><label for="s-rccm">RCCM</label><input id="s-rccm" value="${esc(c.rccm)}"></div>
+<div><label for="s-tel">Téléphone</label><input id="s-tel" value="${esc(c.tel)}" inputmode="tel"></div>
+<div><label for="s-ville">Ville / localité</label><input id="s-ville" value="${esc(c.ville)}"></div>
+<div><label for="s-adr">Adresse</label><input id="s-adr" value="${esc(c.adresse)}"></div>
+<div><label for="s-dir">Nom du directeur / gérant</label><input id="s-dir" value="${esc(c.directeur)}"></div>
+<div><label for="s-camp">Campagne</label><input id="s-camp" value="${esc(c.campagne||'2026-2027')}"></div>
+<div><label for="s-logo">Logo (facultatif)</label><input id="s-logo" type="file" accept="image/*"></div>
+</div>
+<h3 style="margin-top:22px">Prix d'achat du jour</h3>
+<div class="f2">
+<div><label for="s-pc">Prix cacao (F/kg)</label><input id="s-pc" inputmode="numeric" value="${esc(c.prix?.cacao??1200)}"></div>
+<div><label for="s-pf">Prix café (F/kg)</label><input id="s-pf" inputmode="numeric" value="${esc(c.prix?.cafe??'')}"></div>
+</div>
+<p class="muted">Chaque pisteur peut avoir son propre prix convenu (fiche du pisteur) ; sinon c'est le prix du jour qui s'applique.</p>
+<h3 style="margin-top:22px">Déduction à la pesée</h3>
+<div class="f2">
+<div><label for="s-tl">Nom utilisé chez vous</label><input id="s-tl" value="${esc(t.label)}" placeholder="Tare, Réfaction, Freinte…"></div>
+<div><label for="s-tm">Mode de calcul</label><select id="s-tm"><option value="kg" ${t.mode==='kg'?'selected':''}>En kg par sac</option><option value="pct" ${t.mode==='pct'?'selected':''}>En % du poids brut</option></select></div>
+<div><label for="s-tc">Valeur cacao</label><input id="s-tc" inputmode="decimal" value="${esc(t.cacao)}"></div>
+<div><label for="s-tf">Valeur café</label><input id="s-tf" inputmode="decimal" value="${esc(t.cafe)}"></div>
+</div>
+<p class="muted">Exemple : 1 kg par sac → 10 sacs retirent 10 kg. Ou 2 % → 500 kg bruts retirent 10 kg.</p>
+<h3 style="margin-top:22px">Certification</h3>
+<label class="chk"><input type="checkbox" id="s-ceon" ${ce.on?'checked':''}> La structure suit des producteurs certifiés</label>
+<div style="margin-top:10px"><label for="s-cel">Certifications utilisées (séparées par des virgules)</label><input id="s-cel" value="${esc(ce.list)}"></div>
+<p class="muted">Activé : chaque planteur reçoit un code producteur, sa certification et sa parcelle, repris sur le reçu et dans les rapports.</p>`};
+let logoTmp=null;
+const readStruct=()=>{const v=id=>$('#'+id).value.trim();
+return{...S.cfg,type:v('s-type'),sigle:v('s-sigle'),nom:v('s-nom'),code:v('s-code'),rccm:v('s-rccm'),tel:v('s-tel'),ville:v('s-ville'),adresse:v('s-adr'),directeur:v('s-dir'),campagne:v('s-camp'),
+prix:{cacao:num(v('s-pc')),cafe:num(v('s-pf'))},tare:{label:v('s-tl')||'Tare',mode:v('s-tm'),cacao:num(v('s-tc')),cafe:num(v('s-tf'))},certif:{on:$('#s-ceon').checked,list:v('s-cel')},logo:logoTmp??S.cfg.logo}};
+const LOGO=`<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="52" rx="26" ry="40" fill="#e3a21a" transform="rotate(-18 50 52)"/><ellipse cx="50" cy="52" rx="26" ry="40" fill="none" stroke="#a86b0c" stroke-width="2" transform="rotate(-18 50 52)"/><path d="M38 18 Q52 52 62 88" stroke="#a86b0c" stroke-width="2" fill="none"/><path d="M28 30 Q44 54 48 88" stroke="#a86b0c" stroke-width="1.5" fill="none" opacity=".6"/><path d="M50 14 q-6-12 6-12" stroke="#2f6b3a" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+function setup(){
+$('#root').innerHTML=`<div class="setup">
+<div class="hero">${LOGO}<div><h1 style="color:#fff">Bienvenue dans SAS COOP</h1><p style="margin:0;color:#e9d8c9">Mandats des pisteurs, achats aux planteurs, stock, ventes, trésorerie et rentabilité — café et cacao. Commencez par les informations de votre structure : elles apparaîtront sur tous vos reçus et fiches.</p></div></div>
+<div class="card">${structFields(S.cfg)}
+<div class="row end" style="margin-top:18px"><button class="btn" data-act="demo">Essayer avec l'exemple</button><button class="btn pri" data-act="start">Commencer</button></div></div>
+<p class="muted">SAS COOP — revendeur SOUL TECH · 07 48 67 13 34 · sanogo2souleymane@gmail.com</p></div>`;
+}
+/* ---- Application ---- */
+const VIEWS=[['accueil','Accueil'],['mandats','Mandats pisteurs'],['achats','Achats planteurs'],['planteurs','Producteurs'],['pisteurs','Pisteurs'],['stock','Stocks'],['chargements','Sorties et ventes'],['tresorerie','Trésorerie'],['depenses','Dépenses'],['rentabilite','Rentabilité'],['rapports','Comptabilité'],['reglages','Paramètres']];
+const cur=()=>{const h=location.hash.slice(1);return VIEWS.some(v=>v[0]===h)?h:'accueil'};
+const flt={date:today(),prod:'',from:'',to:'',q:''};
+function render(){
+if(!S.cfg.nom){setup();return}
+const c=S.cfg,v=cur();
+$('#root').innerHTML=`<header class="top">${c.logo?`<img src="${esc(c.logo)}" alt="">`:''}<div><b>${esc(c.sigle||c.nom)}</b><small>${esc(c.sigle?c.nom:c.type)} · Campagne ${esc(c.campagne)}</small></div><span class="brand">SAS COOP</span></header>
+<div class="app"><nav class="scroll">${VIEWS.map(([k,l])=>`<a href="#${k}" class="${k===v?'on':''}">${l}</a>`).join('')}</nav><main id="view">${R[v]()}</main></div>`;
+}
+window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+const kpi=(l,b,s,cls='')=>`<div class="kpi ${cls}"><span>${l}</span><b>${b}</b>${s?`<small>${s}</small>`:''}</div>`;
+const filters=extra=>`<div class="row" style="margin-bottom:14px"><div><label for="fl-date">Jour</label><input type="date" id="fl-date" value="${flt.date}"></div><div><label for="fl-prod">Produit</label><select id="fl-prod"><option value="">Tous</option><option value="cacao" ${flt.prod==='cacao'?'selected':''}>Cacao</option><option value="cafe" ${flt.prod==='cafe'?'selected':''}>Café</option></select></div><div style="align-self:flex-end" class="row"><button class="btn" data-act="allDates">Tous les jours</button>${extra}</div></div>`;
+const period=extra=>`<div class="row" style="margin-bottom:16px"><div><label for="fl-from">Du</label><input type="date" id="fl-from" value="${flt.from}"></div><div><label for="fl-to">Au</label><input type="date" id="fl-to" value="${flt.to}"></div>${extra||''}</div>`;
+const byFlt=l=>l.filter(a=>(!flt.date||a.date===flt.date)&&(!flt.prod||a.prod===flt.prod));
+const inR=d=>(!flt.from||d>=flt.from)&&(!flt.to||d<=flt.to);
+const periodTxt=()=>flt.from||flt.to?' — du '+(flt.from?dtl(flt.from):'début')+' au '+(flt.to?dtl(flt.to):"aujourd'hui"):'';
+const weighTable=(kind,list)=>list.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th class="n">N°</th><th>${K[kind].who}</th><th>Produit</th><th class="n">Brut</th><th class="n">Sacs</th><th class="n">${esc(tLab())}</th><th class="n">Poids net</th><th class="n">Prix unitaire</th><th class="n">Montant</th><th></th></tr></thead><tbody>
+${list.map(a=>`<tr><td>${dt(a.date)}</td><td class="n">${numJour(kind,a)}</td><td><b>${esc(person(kind,a.who).nom)}</b></td><td>${tag(a.prod)}</td><td class="n">${a.brut?fmt(a.brut):''}</td><td class="n">${a.sacs||''}</td><td class="n">${ded(a)?KG(ded(a)):''}</td><td class="n">${KG(a.net)}</td><td class="n">${fmt(a.prix)}</td><td class="n"><b>${F(a.montant)}</b></td>
+<td><div class="row"><button class="btn sm" data-act="${kind==='liv'?'bonLiv':'recuAch'}" data-id="${a.id}">${kind==='liv'?'Bon':'Reçu'}</button><button class="btn sm" data-act="${kind}" data-id="${a.id}">Modifier</button><button class="btn sm dng" data-act="del" data-k="${K[kind].list}" data-id="${a.id}">Suppr.</button></div></td></tr>`).join('')}
+<tr class="tot"><td>TOTAL</td><td class="n">${list.length}</td><td></td><td></td><td class="n">${(sum(list,a=>a.brut)?fmt(sum(list,a=>a.brut)):'')}</td><td class="n">${sum(list,a=>a.sacs)||''}</td><td class="n">${sum(list,ded)?KG(sum(list,ded)):''}</td><td class="n">${KG(sum(list,a=>a.net))}</td><td class="n">${sum(list,a=>a.net)?fmt(sum(list,a=>a.montant)/sum(list,a=>a.net)):''}</td><td class="n">${F(sum(list,a=>a.montant))}</td><td></td></tr></tbody></table></div>`:`<div class="empty">Rien pour cette sélection.</div>`;
+const pisteursActifs=()=>S.pisteurs.filter(p=>S.mandats.some(x=>x.pid===p.id)||S.livraisons.some(x=>x.who===p.id)||S.reglements.some(x=>x.pid===p.id)).map(p=>({p,c:cpt(p.id)})).sort((a,b)=>a.p.nom.localeCompare(b.p.nom));
+const tile=(h,ic,t,s,e)=>`<a class="tile" href="#${h}">${icon(ic)}<b>${t}</b><span>${s}</span>${e?`<em>${e}</em>`:''}</a>`;
+const R={
+accueil(){
+const td=[...S.achats,...S.livraisons].filter(a=>a.date===today()),pa=pisteursActifs(),fx=flux();
+const reste=sum(pa,x=>Math.max(0,x.c.solde)),dette=sum(pa,x=>Math.max(0,-x.c.solde)),ben=sum(S.charg,c=>calcC(c).benef)-sum(S.depenses,d=>d.montant);
+return `<h1>Tableau de bord</h1>
+<div class="grid">${kpi('Stock cacao',KG(stock('cacao')),'Prix du jour '+F(S.cfg.prix?.cacao||0)+'/kg','big')}${kpi('Stock café',KG(stock('cafe')),S.cfg.prix?.cafe?'Prix du jour '+F(S.cfg.prix.cafe)+'/kg':'')}${kpi('Solde de caisse',`<span class="${sum(fx,x=>x.v)<0?'ko':''}">${F(sum(fx,x=>x.v))}</span>`)}${kpi("Entrées d'aujourd'hui",KG(sum(td,a=>a.net)),F(sum(td,a=>a.montant)))}</div>
+<div class="row" style="margin:18px 0 0"><button class="btn pri" data-act="mandat">+ Mandat</button><button class="btn pri" data-act="liv">+ Livraison pisteur</button><button class="btn pri" data-act="ach">+ Achat planteur</button><button class="btn" data-act="prix">Prix du jour</button><button class="btn" data-act="fiche">Imprimer une fiche</button></div>
+<div class="tiles">
+${tile('mandats','mandat','Mandats pisteurs','Mandats, livraisons et soldes',reste||dette?`${F(reste)} à livrer · ${F(dette)} dus`:'')}
+${tile('achats','cart','Achats de '+(S.cfg.prix?.cafe?'cacao et café':'cacao'),'Réception, pesée et reçus',S.achats.length+' achat(s)')}
+${tile('planteurs','users','Producteurs','Identification et historique',S.planteurs.length+' planteur(s)')}
+${tile('pisteurs','pisteur','Pisteurs','Fiches et prix convenus',S.pisteurs.length+' pisteur(s)')}
+${tile('stock','stock','Stocks','Magasin et inventaires',KG(stock('cacao')+stock('cafe')))}
+${tile('chargements','truck','Sorties et ventes','Chargements et acheteurs',S.charg.length+' chargement(s)')}
+${tile('tresorerie','wallet','Trésorerie','Caisse et paiements',F(sum(fx,x=>x.v)))}
+${tile('depenses','receipt','Dépenses','Charges et justificatifs',F(sum(S.depenses,d=>d.montant)))}
+${tile('rentabilite','chart','Rentabilité','Marges et bénéfices',F(ben))}
+${tile('rapports','book','Comptabilité','Registres et rapports')}
+${tile('reglages','gear','Paramètres','Structure, prix, '+esc(tLab().toLowerCase())+', certification')}
+</div>`},
+mandats(){
+const pa=pisteursActifs(),ops=[...S.mandats.map(m=>({...m,t:'m'})),...S.reglements.map(r=>({...r,t:r.sens==='paye'?'p':'r'}))].sort((a,b)=>-byDate(a,b));
+const lab={m:['Mandat','t-m'],p:['Paiement du surplus','t-p'],r:['Remboursement','t-r']};
+return `<div class="row"><h1 class="sp">Mandats des pisteurs</h1><button class="btn pri" data-act="mandat">+ Mandat</button><button class="btn pri" data-act="liv">+ Livraison</button><button class="btn" data-act="regl">Régler un compte</button><button class="btn" data-act="fiche">Imprimer une fiche (période)</button></div>
+<p class="note">Le pisteur reçoit un <b>mandat</b> (argent) pour aller acheter le produit. Chaque <b>livraison</b> est déduite du mandat au prix convenu. S'il livre moins, il lui reste à livrer ; s'il livre plus, <b>nous lui devons le surplus</b>.</p>
+<h2>Situation des pisteurs</h2>${pa.length?`<div class="scroll"><table class="stack"><thead><tr><th>Pisteur</th><th class="n">Mandats reçus</th><th class="n">Kg livrés</th><th class="n">Valeur livrée</th><th class="n">Réglé</th><th>Situation</th><th></th></tr></thead><tbody>
+${pa.map(x=>`<tr><td><b>${esc(x.p.nom)}</b></td><td class="n">${F(x.c.m)}</td><td class="n">${KG(x.c.kg)}</td><td class="n">${F(x.c.liv)}</td><td class="n">${x.c.pay||x.c.rem?F(x.c.pay-x.c.rem):''}</td><td>${soldeTxt(x.c.solde)}</td><td><div class="row"><button class="btn sm" data-act="releve" data-id="${x.p.id}">Compte</button>${Math.abs(x.c.solde)>0.5?`<button class="btn sm" data-act="regl" data-pid="${x.p.id}">Régler</button>`:''}</div></td></tr>`).join('')}
+<tr class="tot"><td>TOTAL</td><td class="n">${F(sum(pa,x=>x.c.m))}</td><td class="n">${KG(sum(pa,x=>x.c.kg))}</td><td class="n">${F(sum(pa,x=>x.c.liv))}</td><td></td><td><span class="open">Reste à livrer ${F(sum(pa,x=>Math.max(0,x.c.solde)))}</span><br><span class="ko">On doit ${F(sum(pa,x=>Math.max(0,-x.c.solde)))}</span></td><td></td></tr></tbody></table></div>`:`<div class="empty">Aucun mandat ni livraison pour l'instant.</div>`}
+<section><h2>Livraisons des pisteurs</h2>${filters('<button class="btn" data-act="printFiche">Fiche de pisteur</button>')}${weighTable('liv',sortD(byFlt(S.livraisons)))}</section>
+<section><h2>Mandats et règlements</h2>${ops.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Pisteur</th><th>Opération</th><th>Motif</th><th class="n">Montant</th><th></th></tr></thead><tbody>${ops.map(o=>`<tr><td>${dt(o.date)}</td><td><b>${esc(PI(o.pid).nom)}</b></td><td><span class="tag ${lab[o.t][1]}">${lab[o.t][0]}</span></td><td>${esc(o.motif)}</td><td class="n">${F(o.montant)}</td><td><div class="row"><button class="btn sm" data-act="${o.t==='m'?'recuMandat':'recuRegl'}" data-id="${o.id}">Reçu</button><button class="btn sm" data-act="${o.t==='m'?'mandat':'regl'}" data-id="${o.id}">Modifier</button><button class="btn sm dng" data-act="del" data-k="${o.t==='m'?'mandats':'reglements'}" data-id="${o.id}">Suppr.</button></div></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">Aucun mandat donné.</div>`}</section>`},
+achats(){
+return `<div class="row"><h1 class="sp">Achats aux planteurs</h1><button class="btn pri" data-act="ach">+ Nouvel achat</button><button class="btn" data-act="fiche">Imprimer une fiche (période)</button></div>
+<p class="note">Le planteur vient vendre son produit au magasin : on pèse, il est payé sur place et reçoit son <b>reçu d'achat</b>.</p>
+${filters('<button class="btn" data-act="printAch">Registre des achats du jour</button>')}${weighTable('ach',sortD(byFlt(S.achats)))}`},
+pisteurs(){return personsView('liv')},
+planteurs(){return personsView('ach')},
+chargements(){
+const l=[...S.charg].sort((a,b)=>-byDate(a,b));
+return `<div class="row"><h1 class="sp">Sorties et ventes</h1><button class="btn pri" data-act="charg">+ Nouveau chargement</button></div>
+<p class="note">Chaque camion qui part : acheteur, poids, prix de vente et dépenses. Cochez « vente encaissée » quand l'acheteur a payé : l'argent entre alors en trésorerie.</p>
+${l.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Produit</th><th>Acheteur</th><th>Camion</th><th class="n">Poids</th><th class="n">Vente</th><th class="n">Dépenses</th><th class="n">Marge</th><th>Paiement</th><th></th></tr></thead><tbody>${l.map(c=>{const k=calcC(c);return `<tr><td>${dt(c.date)}</td><td>${tag(c.prod)}</td><td>${esc(c.acheteur)}</td><td>${esc(c.camion)}</td><td class="n">${KG(c.poids)}</td><td class="n">${F(k.vente)}</td><td class="n">${F(k.dep)}</td><td class="n ${k.benef<0?'ko':'ok'}">${F(k.benef)}</td><td>${c.encaisse?'<span class="ok">Encaissé</span>':'<span class="open">À encaisser</span>'}</td><td><div class="row"><button class="btn sm" data-act="ficheCharg" data-id="${c.id}">Fiche</button><button class="btn sm" data-act="charg" data-id="${c.id}">Modifier</button><button class="btn sm dng" data-act="del" data-k="charg" data-id="${c.id}">Suppr.</button></div></td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">Aucun chargement.</div>`}`},
+stock(){
+const bloc=p=>{const lv=sum(S.livraisons.filter(a=>a.prod===p),a=>a.net),ac=sum(S.achats.filter(a=>a.prod===p),a=>a.net),s=sum(chargP(p),c=>c.poids),inv=sum(S.inventaires.filter(i=>i.prod===p),i=>i.ecart),st=stock(p);
+return `<div class="card"><h2>${PROD[p]}</h2><div class="grid">${kpi('Livré par les pisteurs',KG(lv))}${kpi('Acheté aux planteurs',KG(ac))}${kpi('Sorti (chargements)',KG(s),inv?'Écarts d\'inventaire '+(inv>0?'+':'')+KG(inv):'')}${kpi('Stock en magasin',`<span class="${st<0?'ko':''}">${KG(st)}</span>`,'Valeur '+F(Math.max(0,st)*pmp(p))+' · prix moyen '+F(pmp(p))+'/kg','big')}</div></div>`};
+const mv=[...S.livraisons.map(a=>({date:a.date,ts:a.ts,p:a.prod,t:'Livraison — '+PI(a.who).nom,e:a.net,s:0})),...S.achats.map(a=>({date:a.date,ts:a.ts,p:a.prod,t:'Achat planteur — '+person('ach',a.who).nom,e:a.net,s:0})),...S.charg.map(c=>({date:c.date,ts:c.ts,p:c.prod,t:'Chargement — '+(c.acheteur||''),e:0,s:c.poids})),...S.inventaires.map(i=>({date:i.date,ts:i.ts,p:i.prod,t:'Inventaire (compté '+KG(i.compte)+')'+(i.note?' — '+i.note:''),e:Math.max(0,i.ecart),s:Math.max(0,-i.ecart),inv:i.id}))].sort(byDate);
+const run={cacao:0,cafe:0};const rows=mv.map(m=>{run[m.p]+=num(m.e)-num(m.s);return `<tr><td>${dt(m.date)}</td><td>${tag(m.p)}</td><td>${esc(m.t)}${m.inv?` <button class="btn sm dng" data-act="del" data-k="inventaires" data-id="${m.inv}">Suppr.</button>`:''}</td><td class="n">${m.e?KG(m.e):''}</td><td class="n">${m.s?KG(m.s):''}</td><td class="n"><b>${KG(run[m.p])}</b></td></tr>`}).reverse().join('');
+return `<div class="row"><h1 class="sp">Stocks</h1><button class="btn pri" data-act="inventaire">Faire un inventaire</button></div><p class="note">L'inventaire : pesez ce qui est réellement en magasin. L'écart avec le stock calculé (pertes, séchage, erreurs) est enregistré et corrige le stock.</p>${bloc('cacao')}${bloc('cafe')}<h2>Mouvements de stock</h2>${mv.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Produit</th><th>Opération</th><th class="n">Entrée</th><th class="n">Sortie</th><th class="n">Stock</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="empty">Aucun mouvement.</div>`}`},
+tresorerie(){
+const all=flux(),before=sum(all.filter(x=>flt.from&&x.date<flt.from),x=>x.v),l=all.filter(x=>inR(x.date));let s=before;
+const ins=sum(l.filter(x=>x.v>0),x=>x.v),outs=-sum(l.filter(x=>x.v<0),x=>x.v);
+return `<div class="row"><h1 class="sp">Trésorerie</h1><button class="btn pri" data-act="caisseIn">+ Entrée d'argent</button><button class="btn" data-act="caisseOut">+ Sortie d'argent</button></div>
+<p class="note">La caisse se remplit toute seule : mandats, achats planteurs, règlements des pisteurs, ventes encaissées et dépenses. Ajoutez ici les autres mouvements (fonds de départ, argent reçu de l'exportateur, retrait ou dépôt en banque).</p>
+${period('<div style="align-self:flex-end"><button class="btn" data-act="printCaisse">Journal de caisse</button></div>')}
+<div class="grid">${kpi('Solde de caisse',`<span class="${sum(all,x=>x.v)<0?'ko':''}">${F(sum(all,x=>x.v))}</span>`,"à ce jour",'big')}${kpi('Entrées',F(ins),'sur la période')}${kpi('Sorties',F(outs),'sur la période')}</div>
+<section><h2>Journal de caisse</h2>${l.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Type</th><th>Libellé</th><th class="n">Entrée</th><th class="n">Sortie</th><th class="n">Solde</th></tr></thead><tbody>${flt.from?`<tr><td></td><td></td><td><i>Report au ${dtl(flt.from)}</i></td><td></td><td></td><td class="n"><b>${F(before)}</b></td></tr>`:''}${l.map(x=>{s+=x.v;return `<tr><td>${dt(x.date)}</td><td><span class="tag t-c">${x.cat}</span></td><td>${esc(x.lib)}${x.k?` <button class="btn sm dng" data-act="del" data-k="caisse" data-id="${x.id}">Suppr.</button>`:''}</td><td class="n">${x.v>0?F(x.v):''}</td><td class="n">${x.v<0?F(-x.v):''}</td><td class="n"><b class="${s<0?'ko':''}">${F(s)}</b></td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">Aucun mouvement d'argent.</div>`}</section>`},
+depenses(){
+const l=S.depenses.filter(d=>inR(d.date)).sort((a,b)=>-byDate(a,b));const cats={};l.forEach(d=>cats[d.cat]=(cats[d.cat]||0)+num(d.montant));const tot=sum(l,d=>d.montant);
+return `<div class="row"><h1 class="sp">Dépenses</h1><button class="btn pri" data-act="depense">+ Nouvelle dépense</button></div>
+<p class="note">Charges générales de la structure (salaires, carburant, sacs, loyer…), avec photo du justificatif. Les frais d'un camion se notent dans son chargement.</p>
+${period()}
+${Object.keys(cats).length?`<div class="grid">${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>kpi(esc(c),F(v),fmt(v/tot*100)+' %')).join('')}${kpi('Total',F(tot),'','big')}</div>`:''}
+<section>${l.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Catégorie</th><th>Libellé</th><th class="n">Montant</th><th>Justificatif</th><th></th></tr></thead><tbody>${l.map(d=>`<tr><td>${dt(d.date)}</td><td>${esc(d.cat)}</td><td>${esc(d.lib)}</td><td class="n">${F(d.montant)}</td><td>${d.just?`<button class="btn sm" data-act="voirJust" data-id="${d.id}">Voir</button>`:'<span class="muted">—</span>'}</td><td><div class="row"><button class="btn sm" data-act="depense" data-id="${d.id}">Modifier</button><button class="btn sm dng" data-act="del" data-k="depenses" data-id="${d.id}">Suppr.</button></div></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">Aucune dépense sur cette période.</div>`}</section>`},
+rentabilite(){
+const C=S.charg.filter(c=>inR(c.date)),D=sum(S.depenses.filter(d=>inR(d.date)),d=>d.montant);
+const rows=['cacao','cafe'].map(p=>{const l=C.filter(c=>c.prod===p),k=l.map(calcC),kg=sum(l,c=>c.poids),v=sum(k,x=>x.vente),co=sum(k,x=>x.cout),de=sum(k,x=>x.dep);return{p,kg,v,co,de,m:v-co-de}}).filter(r=>r.kg);
+const M=sum(rows,r=>r.m),net=M-D;
+return `<h1>Rentabilité</h1>${period()}
+<div class="grid">${kpi('Chiffre de ventes',F(sum(rows,r=>r.v)),KG(sum(rows,r=>r.kg))+' vendus')}${kpi('Marge sur les ventes',F(M),'après achat et frais de chargement')}${kpi('Dépenses générales',F(D))}${kpi('Bénéfice net',`<span>${F(net)}</span>`,sum(rows,r=>r.kg)?fmt(net/sum(rows,r=>r.kg))+' F gagnés par kg':'','big')}</div>
+<section><h2>Par produit</h2>${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Produit</th><th class="n">Kg vendus</th><th class="n">Prix moyen d'achat</th><th class="n">Prix moyen de vente</th><th class="n">Ventes</th><th class="n">Coût d'achat</th><th class="n">Frais chargement</th><th class="n">Marge</th><th class="n">Marge / kg</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${tag(r.p)}</td><td class="n">${KG(r.kg)}</td><td class="n">${F(pmp(r.p))}</td><td class="n">${F(r.v/r.kg)}</td><td class="n">${F(r.v)}</td><td class="n">${F(r.co)}</td><td class="n">${F(r.de)}</td><td class="n ${r.m<0?'ko':'ok'}">${F(r.m)}</td><td class="n">${F(r.m/r.kg)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">Aucune vente sur cette période. La rentabilité se calcule à partir des chargements.</div>`}</section>
+<p class="muted" style="margin-top:14px">Coût d'achat = kg vendus × prix moyen payé aux pisteurs et planteurs. Bénéfice net = marge − dépenses générales.</p>`},
+rapports(){
+const pr=flt.prod,okP=a=>!pr||a.prod===pr;
+const L=S.livraisons.filter(a=>inR(a.date)&&okP(a)),A=S.achats.filter(a=>inR(a.date)&&okP(a)),C=S.charg.filter(c=>inR(c.date)&&okP(c)),M=S.mandats.filter(a=>inR(a.date)),G=S.reglements.filter(a=>inR(a.date));
+const ks=C.map(calcC),ce=CERT();
+const four=[...S.pisteurs.map(p=>({n:p.nom,t:'Pisteur',l:L.filter(x=>x.who===p.id)})),...S.planteurs.map(p=>({n:p.nom,t:'Planteur',l:A.filter(x=>x.who===p.id)}))].filter(x=>x.l.length).map(x=>({...x,kg:sum(x.l,y=>y.net),m:sum(x.l,y=>y.montant)})).sort((a,b)=>b.kg-a.kg);
+const tk=sum(four,x=>x.kg);
+const certT=ce?[...ce,'Non certifié'].map(c=>{const l=A.filter(a=>(a.certif||'Non certifié')===c);return{c,kg:sum(l,x=>x.net),m:sum(l,x=>x.montant),n:l.length}}).filter(x=>x.n):[];
+return `<h1>Comptabilité et rapports</h1>
+${period(`<div><label for="fl-prod">Produit</label><select id="fl-prod"><option value="">Cacao et café</option><option value="cacao" ${pr==='cacao'?'selected':''}>Cacao</option><option value="cafe" ${pr==='cafe'?'selected':''}>Café</option></select></div><div style="align-self:flex-end" class="row"><button class="btn" data-act="printLivP">Fiche entrées pisteurs</button><button class="btn" data-act="printRecap">Fiche récapitulative</button><button class="btn" data-act="printAchP">Registre planteurs</button><button class="btn" data-act="printCaisse">Journal de caisse</button></div>`)}
+<div class="grid">${kpi('Kg livrés par les pisteurs',KG(sum(L,a=>a.net)),F(sum(L,a=>a.montant)))}${kpi('Kg achetés aux planteurs',KG(sum(A,a=>a.net)),F(sum(A,a=>a.montant)))}${kpi('Mandats donnés',F(sum(M,a=>a.montant)),M.length+' mandat(s)')}${kpi('Surplus payés aux pisteurs',F(sum(G.filter(r=>r.sens==='paye'),r=>r.montant)),'Remboursé par eux '+F(sum(G.filter(r=>r.sens==='rembourse'),r=>r.montant)))}${kpi('Kg chargés',KG(sum(C,c=>c.poids)),'Ventes '+F(sum(ks,k=>k.vente)))}${kpi('Marge sur ventes',F(sum(ks,k=>k.benef)),'','big')}</div>
+${certT.length?`<section><h2>Achats planteurs par certification</h2><div class="scroll"><table class="stack"><thead><tr><th>Certification</th><th class="n">Achats</th><th class="n">Kg</th><th class="n">Montant</th></tr></thead><tbody>${certT.map(x=>`<tr><td><b>${esc(x.c)}</b></td><td class="n">${x.n}</td><td class="n">${KG(x.kg)}</td><td class="n">${F(x.m)}</td></tr>`).join('')}</tbody></table></div></section>`:''}
+<section><h2>Entrées par fournisseur</h2>${four.length?`<div class="scroll"><table class="stack"><thead><tr><th>Nom</th><th>Type</th><th class="n">Livraisons</th><th class="n">Kg</th><th class="n">Montant</th><th class="n">Part</th></tr></thead><tbody>${four.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td>${x.t}</td><td class="n">${x.l.length}</td><td class="n">${KG(x.kg)}</td><td class="n">${F(x.m)}</td><td class="n">${fmt(x.kg/tk*100)} %</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">Rien sur cette période.</div>`}</section>`},
+reglages(){
+return `<h1>Paramètres</h1><div class="card">${structFields(S.cfg)}<div class="row end" style="margin-top:16px"><button class="btn pri" data-act="saveStruct">Enregistrer les paramètres</button></div></div>
+<div class="card"><h2>Sauvegarde des données</h2><p class="muted">Copiez cette sauvegarde et gardez-la (WhatsApp, e-mail). Pour restaurer, collez-la dans la case du dessous.</p>
+<div class="row"><button class="btn" data-act="copyBk">Copier la sauvegarde</button><button class="btn" data-act="dlBk">Télécharger</button></div>
+<label for="bk-in" style="margin-top:14px">Restaurer une sauvegarde</label><textarea id="bk-in" rows="3" placeholder="Collez ici…"></textarea><div class="row end" style="margin-top:10px"><button class="btn" data-act="restore">Restaurer</button></div></div>
+<div class="card"><h2>Zone sensible</h2><button class="btn dng" data-act="reset">Effacer toutes les données</button></div>
+<p class="muted">SAS COOP version 3 — revendeur SOUL TECH · 07 48 67 13 34 · sanogo2souleymane@gmail.com</p>`}
+};
+function personsView(kind){
+const k=K[kind],ce=kind==='ach'&&CERT(),l=S[k.pers].filter(p=>!flt.q||(p.nom+' '+(p.code||'')).toLowerCase().includes(flt.q.toLowerCase())).sort((a,b)=>a.nom.localeCompare(b.nom));
+return `<div class="row"><h1 class="sp">${kind==='liv'?'Pisteurs':'Producteurs (planteurs)'}</h1><button class="btn pri" data-act="person" data-kind="${kind}">+ Nouveau ${kind==='liv'?'pisteur':'planteur'}</button></div>
+<div style="max-width:360px;margin-bottom:14px"><label for="fl-q">Rechercher</label><input id="fl-q" value="${esc(flt.q)}" placeholder="Nom${ce?' ou code':''}…"></div>
+${l.length?`<div class="scroll"><table class="stack"><thead><tr><th>Nom</th>${ce?'<th>Code</th><th>Certification</th>':''}<th>Téléphone</th><th>Village / zone</th>${kind==='liv'?'<th class="n">Prix convenu</th>':''}<th class="n">Kg livrés</th><th class="n">Montant</th>${kind==='liv'?'<th>Situation mandat</th>':''}<th></th></tr></thead><tbody>${l.map(p=>{const a=S[k.list].filter(x=>x.who===p.id);return `<tr><td><b>${esc(p.nom)}</b></td>${ce?`<td>${esc(p.code)}</td><td>${esc(p.certif||'Non certifié')}</td>`:''}<td>${esc(p.tel)}</td><td>${esc(p.zone)}</td>${kind==='liv'?`<td class="n">${[p.prix?.cacao&&'Cacao '+F(p.prix.cacao),p.prix?.cafe&&'Café '+F(p.prix.cafe)].filter(Boolean).join('<br>')||'<span class="muted">Prix du jour</span>'}</td>`:''}<td class="n">${KG(sum(a,x=>x.net))}</td><td class="n">${F(sum(a,x=>x.montant))}</td>${kind==='liv'?`<td>${soldeTxt(cpt(p.id).solde)}</td>`:''}<td><div class="row"><button class="btn sm" data-act="${kind==='liv'?'releve':'histo'}" data-id="${p.id}">${kind==='liv'?'Compte':'Historique'}</button><button class="btn sm" data-act="person" data-kind="${kind}" data-id="${p.id}">Modifier</button></div></td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">Aucun ${kind==='liv'?'pisteur':'planteur'} pour l'instant.</div>`}`}
+/* filtres et calculs en direct */
+document.addEventListener('input',e=>{const id=e.target.id;
+if(id==='fl-q'){flt.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#fl-q');q.focus();q.setSelectionRange(pos,pos)}
+if(e.target.closest('#wForm'))calcWeigh(id);
+if(e.target.closest('#chargForm'))calcCharg();
+if(e.target.closest('#gForm'))calcRegl();
+if(e.target.closest('#iForm'))calcInv();
+});
+const imgFile=(file,max,q,cb)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,max/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(q?c.toDataURL('image/jpeg',q):c.toDataURL('image/png'))};im.src=r.result};r.readAsDataURL(file)};
+let justTmp=null;
+document.addEventListener('change',e=>{const id=e.target.id,t=e.target;
+if(id==='fl-date'){flt.date=t.value;render()}if(id==='fl-prod'){flt.prod=t.value;render()}
+if(id==='fl-from'){flt.from=t.value;render()}if(id==='fl-to'){flt.to=t.value;render()}
+if(id==='s-logo'&&t.files[0])imgFile(t.files[0],200,0,u=>{logoTmp=u;toast('Logo chargé')});
+if(id==='d-just'&&t.files[0])imgFile(t.files[0],900,.6,u=>{justTmp=u;toast('Justificatif ajouté')});
+if(id==='w-prod'||id==='w-who'){const f=$('#wForm'),kind=f.dataset.kind,who=$('#w-who').value,p=$('#w-prod').value;
+if(id==='w-who')$('#w-who-new').hidden=who!=='__new';
+$('#w-prix').value=prixDefaut(kind,who,p);if(id==='w-prod')$('#w-tare').value=TC()[p]??'';calcWeigh('w-tare')}
+if(id==='m-pid')$('#m-pid-new').hidden=t.value!=='__new';
+if(id==='g-pid'||id==='g-sens'){if(id==='g-pid'){const s=cpt(t.value).solde;$('#g-sens').value=s<0?'paye':'rembourse';$('#g-m').value=Math.round(Math.abs(s))||''}calcRegl()}
+if(id==='c-prod')calcCharg();if(id==='i-prod')calcInv();
+});
+const prixDefaut=(kind,who,p)=>{const pi=kind==='liv'&&who&&who!=='__new'?PI(who).prix?.[p]:0;return pi||S.cfg.prix?.[p]||''};
+/* ---- Modal ---- */
+const open=(h,wide)=>{const s=$('#sheet');s.className='sheet'+(wide?' wide':'');s.innerHTML=h;$('#modal').hidden=false;const f=s.querySelector('input,select');if(f&&!wide)f.focus()};
+const close=()=>{$('#modal').hidden=true};
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const ask=(msg,yes)=>{open(`<h2>Confirmer</h2><p>${msg}</p><div class="row end"><button class="btn" data-act="close">Annuler</button><button class="btn pri" id="yes">Oui, continuer</button></div>`);$('#yes').onclick=()=>{close();yes()}};
+const opts=(pers,sel)=>S[pers].slice().sort((a,b)=>a.nom.localeCompare(b.nom)).map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.nom)}${p.code?' ('+esc(p.code)+')':''}</option>`).join('');
+const whoSelect=(id,pers,sel,label)=>`<div><label for="${id}">${label}</label><select id="${id}"><option value="">— Choisir —</option>${opts(pers,sel)}<option value="__new">+ Nouveau…</option></select></div><div id="${id}-new" hidden style="margin-top:8px"><label for="${id}-n">Nom du nouveau ${label.toLowerCase()}</label><input id="${id}-n"></div>`;
+const readWho=(id,pers)=>{let v=$('#'+id).value;if(v==='__new'){const n=$('#'+id+'-n').value.trim();if(!n)return null;const p={id:uid(),nom:n.toUpperCase(),tel:'',cni:'',naiss:'',lieu:'',zone:''};S[pers].push(p);v=p.id}return v||null};
+const actions=`<div class="row end" style="margin-top:16px"><button type="button" class="btn" data-act="close">Annuler</button><button class="btn pri" type="submit">Enregistrer</button></div>`;
+/* Pesée : livraison pisteur (liv) ou achat planteur (ach) */
+function weighForm(kind,id){
+const k=K[kind],tc=TC(),a=S[k.list].find(x=>x.id===id)||{date:flt.date||today(),prod:'cacao',prix:S.cfg.prix?.cacao||'',tare:tc.cacao,tmode:tc.mode};
+const mode=a.tmode||tc.mode;
+open(`<h2>${id?'Modifier — ':''}${k.title}</h2><form id="wForm" data-kind="${kind}" data-id="${id||''}" data-mode="${mode}">
+<div class="f2"><div><label for="w-date">Date</label><input type="date" id="w-date" value="${a.date}"></div>
+<div><label for="w-prod">Produit</label><select id="w-prod"><option value="cacao" ${a.prod==='cacao'?'selected':''}>Cacao</option><option value="cafe" ${a.prod==='cafe'?'selected':''}>Café</option></select></div></div>
+<div style="margin-top:12px">${whoSelect('w-who',k.pers,a.who,k.who)}</div>
+<div class="f2" style="margin-top:12px"><div><label for="w-prix">Prix (F/kg)</label><input id="w-prix" inputmode="numeric" value="${esc(a.prix)}"></div>
+<div><label for="w-brut">Poids brut (kg)</label><input id="w-brut" inputmode="decimal" value="${esc(a.brut)}"></div>
+<div><label for="w-sacs">Nombre de sacs</label><input id="w-sacs" inputmode="numeric" value="${esc(a.sacs)}"></div>
+<div><label for="w-tare">${esc(tLab())} ${mode==='pct'?'(%)':'par sac (kg)'}</label><input id="w-tare" inputmode="decimal" value="${esc(a.tare)}"></div>
+<div><label for="w-net">Poids net (kg)</label><input id="w-net" inputmode="decimal" value="${esc(a.net)}"></div>
+${kind==='ach'?`<div><label for="w-paie">Paiement</label><select id="w-paie">${['Espèces','Mobile Money','Chèque','Virement'].map(m=>`<option ${a.paie===m?'selected':''}>${m}</option>`).join('')}</select></div>`:''}</div>
+<p class="muted">Poids net = brut − ${mode==='pct'?esc(tLab().toLowerCase())+' en % du brut':'(sacs × '+esc(tLab().toLowerCase())+')'}. Sans poids brut, tapez directement le poids net.</p>
+<div class="total" id="w-tot"></div>${actions}</form>`);
+$('#wForm').onsubmit=e=>{e.preventDefault();saveWeigh()};calcWeigh();
+}
+function calcWeigh(src){
+const f=$('#wForm'),kind=f.dataset.kind,mode=f.dataset.mode,brut=num($('#w-brut').value),sacs=num($('#w-sacs').value),tv=num($('#w-tare').value);
+if(['w-brut','w-sacs','w-tare'].includes(src)&&brut>0){const d=mode==='pct'?brut*tv/100:sacs*tv;$('#w-net').value=Math.max(0,Math.round((brut-d)*10)/10)}
+const net=num($('#w-net').value),m=Math.round(net*num($('#w-prix').value));
+let h=`${brut>net&&net?`<div class="l"><span>${esc(tLab())} retirée</span><span>${KG(brut-net)}</span></div>`:''}<div class="l"><span>Montant</span><span class="big">${F(m)}</span></div>`;
+if(kind==='liv'){const pid=$('#w-who').value;if(pid&&pid!=='__new'){const old=S.livraisons.find(x=>x.id===f.dataset.id),av=cpt(pid).solde+(old&&old.who===pid?num(old.montant):0);
+h+=`<div class="l"><span>Avant cette livraison</span><span>${soldeTxt(av)}</span></div><div class="l"><span>Après cette livraison</span><b>${soldeTxt(av-m)}</b></div>`}}
+else if(m)h+=`<div class="muted">${esc(lettres(m))} francs CFA — payé au planteur</div>`;
+$('#w-tot').innerHTML=h;
+}
+function saveWeigh(){
+const f=$('#wForm'),kind=f.dataset.kind,k=K[kind],id=f.dataset.id;const who=readWho('w-who',k.pers);
+if(!who){toast('Choisissez le '+k.who.toLowerCase());return}
+const net=num($('#w-net').value),prix=num($('#w-prix').value);if(!net||!prix){toast('Poids net et prix obligatoires');return}
+const old=S[k.list].find(x=>x.id===id);
+const a={id:id||uid(),ts:old?.ts||Date.now(),date:$('#w-date').value||today(),prod:$('#w-prod').value,who,prix,brut:num($('#w-brut').value)||'',sacs:num($('#w-sacs').value)||'',tare:num($('#w-tare').value),tmode:f.dataset.mode,net,montant:Math.round(net*prix)};
+if(kind==='ach'){a.paie=$('#w-paie').value;const p=person('ach',who);a.certif=p.certif||'';a.code=p.code||''}
+if(old)Object.assign(old,a);else S[k.list].push(a);save();close();render();toast('Enregistré');
+if(!old)(kind==='liv'?bonLiv:recuAch)(a.id);
+}
+/* Personne (pisteur ou planteur) */
+function personForm(kind,id){const pers=K[kind].pers,p=S[pers].find(x=>x.id===id)||{},w=kind==='liv'?'pisteur':'planteur',ce=kind==='ach'&&CERT();
+open(`<h2>${id?'Modifier le '+w:'Nouveau '+w}</h2><form id="pForm"><div><label for="p-nom">Nom et prénoms *</label><input id="p-nom" value="${esc(p.nom)}"></div>
+<div class="f2" style="margin-top:12px"><div><label for="p-tel">Téléphone</label><input id="p-tel" inputmode="tel" value="${esc(p.tel)}"></div><div><label for="p-cni">N° CNI</label><input id="p-cni" value="${esc(p.cni)}"></div>
+<div><label for="p-naiss">Né le</label><input type="date" id="p-naiss" value="${esc(p.naiss)}"></div><div><label for="p-lieu">À</label><input id="p-lieu" value="${esc(p.lieu)}"></div><div><label for="p-zone">Village / zone</label><input id="p-zone" value="${esc(p.zone)}"></div></div>
+${kind==='liv'?`<h3 style="margin-top:18px">Prix convenu avec ce pisteur</h3><div class="f2"><div><label for="p-pc">Cacao (F/kg)</label><input id="p-pc" inputmode="numeric" value="${esc(p.prix?.cacao)}" placeholder="Prix du jour"></div><div><label for="p-pf">Café (F/kg)</label><input id="p-pf" inputmode="numeric" value="${esc(p.prix?.cafe)}" placeholder="Prix du jour"></div></div><p class="muted">Laissez vide pour appliquer le prix du jour.</p>`:''}
+${ce?`<h3 style="margin-top:18px">Certification</h3><div class="f2"><div><label for="p-code">Code producteur</label><input id="p-code" value="${esc(p.code)}"></div><div><label for="p-cert">Certification</label><select id="p-cert"><option value="">Non certifié</option>${ce.map(c=>`<option ${p.certif===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div><div><label for="p-sup">Superficie (ha)</label><input id="p-sup" inputmode="decimal" value="${esc(p.sup)}"></div><div><label for="p-parc">Parcelle / GPS</label><input id="p-parc" value="${esc(p.parc)}"></div></div>`:''}
+${actions}</form>`);
+$('#pForm').onsubmit=e=>{e.preventDefault();const v=k=>$('#p-'+k)?.value.trim()??'';if(!v('nom')){toast('Nom obligatoire');return}
+const n={id:id||uid(),nom:v('nom').toUpperCase(),tel:v('tel'),cni:v('cni'),naiss:v('naiss'),lieu:v('lieu'),zone:v('zone')};
+if(kind==='liv')n.prix={cacao:num(v('pc'))||'',cafe:num(v('pf'))||''};
+if(ce)Object.assign(n,{code:v('code'),certif:v('cert'),sup:v('sup'),parc:v('parc')});
+const o=S[pers].find(x=>x.id===id);if(o)Object.assign(o,n);else S[pers].push(n);save();close();render();toast('Enregistré')};
+}
+/* Mandat */
+function mandatForm(id){const a=S.mandats.find(x=>x.id===id)||{date:today()};
+open(`<h2>${id?'Modifier le mandat':'Nouveau mandat'}</h2><form id="mForm"><div class="f2"><div><label for="m-date">Date</label><input type="date" id="m-date" value="${a.date}"></div><div><label for="m-m">Montant du mandat (F)</label><input id="m-m" inputmode="numeric" value="${esc(a.montant)}"></div></div>
+<div style="margin-top:12px">${whoSelect('m-pid','pisteurs',a.pid,'Pisteur')}</div>
+<div style="margin-top:12px"><label for="m-mot">Motif / zone d'achat</label><input id="m-mot" value="${esc(a.motif)}" placeholder="Achat cacao zone de …"></div>
+<div class="total" style="margin-top:14px" id="m-info"></div>${actions}</form>`);
+const info=()=>{const p=$('#m-pid').value;$('#m-info').innerHTML=p&&p!=='__new'?`<div class="l"><span>Situation actuelle du pisteur</span>${soldeTxt(cpt(p).solde-(a.pid===p?num(a.montant):0))}</div>`:'<span class="muted">Le mandat sera déduit des prochaines livraisons de ce pisteur.</span>'};info();$('#m-pid').addEventListener('change',info);
+$('#mForm').onsubmit=e=>{e.preventDefault();const m=num($('#m-m').value);if(!m){toast('Montant obligatoire');return}const pid=readWho('m-pid','pisteurs');if(!pid){toast('Choisissez le pisteur');return}
+const n={id:id||uid(),ts:a.ts||Date.now(),date:$('#m-date').value,pid,montant:m,motif:$('#m-mot').value.trim()};
+const o=S.mandats.find(x=>x.id===id);if(o)Object.assign(o,n);else S.mandats.push(n);save();close();render();toast('Mandat enregistré');if(!o)recuMandat(n.id)};
+}
+/* Règlement de compte pisteur */
+function reglForm(id,pidPre){const a=S.reglements.find(x=>x.id===id)||{date:today(),pid:pidPre};
+if(!id&&pidPre){const s=cpt(pidPre).solde;a.sens=s<0?'paye':'rembourse';a.montant=Math.round(Math.abs(s))}
+open(`<h2>Régler le compte d'un pisteur</h2><form id="gForm" data-id="${id||''}"><div class="f2"><div><label for="g-date">Date</label><input type="date" id="g-date" value="${a.date}"></div><div><label for="g-pid">Pisteur</label><select id="g-pid"><option value="">— Choisir —</option>${opts('pisteurs',a.pid)}</select></div>
+<div><label for="g-sens">Opération</label><select id="g-sens"><option value="paye" ${a.sens==='paye'?'selected':''}>Nous payons le surplus au pisteur</option><option value="rembourse" ${a.sens==='rembourse'?'selected':''}>Le pisteur rembourse le reste du mandat</option></select></div>
+<div><label for="g-m">Montant (F)</label><input id="g-m" inputmode="numeric" value="${esc(a.montant)}"></div></div>
+<div style="margin-top:12px"><label for="g-mot">Note</label><input id="g-mot" value="${esc(a.motif)}"></div>
+<div class="total" style="margin-top:14px" id="g-info"></div>${actions}</form>`);
+$('#gForm').onsubmit=e=>{e.preventDefault();const pid=$('#g-pid').value,m=num($('#g-m').value);if(!pid||!m){toast('Pisteur et montant obligatoires');return}
+const n={id:id||uid(),ts:a.ts||Date.now(),date:$('#g-date').value,pid,sens:$('#g-sens').value,montant:m,motif:$('#g-mot').value.trim()};
+const o=S.reglements.find(x=>x.id===id);if(o)Object.assign(o,n);else S.reglements.push(n);save();close();render();toast('Règlement enregistré');if(!o)recuRegl(n.id)};
+calcRegl();
+}
+function calcRegl(){const pid=$('#g-pid').value;if(!pid){$('#g-info').innerHTML='<span class="muted">Choisissez un pisteur.</span>';return}
+const id=$('#gForm').dataset.id,old=S.reglements.find(x=>x.id===id),sg=x=>x.sens==='paye'?num(x.montant):-num(x.montant);
+const av=cpt(pid).solde-(old&&old.pid===pid?sg(old):0),ap=av+sg({sens:$('#g-sens').value,montant:$('#g-m').value});
+$('#g-info').innerHTML=`<div class="l"><span>Avant</span>${soldeTxt(av)}</div><div class="l"><span>Après ce règlement</span><b>${soldeTxt(ap)}</b></div>`}
+/* Chargement */
+const depRow=d=>`<div class="f2 dep" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;margin-bottom:8px"><input class="d-o" placeholder="Objet (transport, chargeurs…)" value="${esc(d.objet)}" aria-label="Objet"><input class="d-q" placeholder="Qté" value="${esc(d.qte)}" aria-label="Quantité"><input class="d-m" inputmode="numeric" placeholder="Montant" value="${esc(d.montant)}" aria-label="Montant"><button type="button" class="btn sm dng" data-act="rmDep" aria-label="Retirer">✕</button></div>`;
+function chargForm(id){const c=S.charg.find(x=>x.id===id)||{date:today(),prod:'cacao',depenses:[{objet:'Transport'},{objet:'Chargeurs'}]};
+open(`<h2>${id?'Modifier le chargement':'Nouveau chargement'}</h2><form id="chargForm" data-id="${id||''}"><div class="f2">
+<div><label for="c-date">Date</label><input type="date" id="c-date" value="${c.date}"></div><div><label for="c-prod">Produit</label><select id="c-prod"><option value="cacao" ${c.prod==='cacao'?'selected':''}>Cacao</option><option value="cafe" ${c.prod==='cafe'?'selected':''}>Café</option></select></div>
+<div><label for="c-ach">Acheteur / exportateur</label><input id="c-ach" value="${esc(c.acheteur)}"></div><div><label for="c-cam">Camion (immatriculation)</label><input id="c-cam" value="${esc(c.camion)}"></div>
+<div><label for="c-chf">Chauffeur</label><input id="c-chf" value="${esc(c.chauffeur)}"></div><div><label for="c-sacs">Nombre de sacs</label><input id="c-sacs" inputmode="numeric" value="${esc(c.sacs)}"></div>
+<div><label for="c-poids">Poids net livré (kg)</label><input id="c-poids" inputmode="decimal" value="${esc(c.poids)}"></div><div><label for="c-pv">Prix de vente (F/kg)</label><input id="c-pv" inputmode="numeric" value="${esc(c.prixv)}"></div></div>
+<label class="chk" style="margin-top:12px"><input type="checkbox" id="c-enc" ${c.encaisse?'checked':''}> Vente encaissée (l'acheteur a payé)</label>
+<h3 style="margin-top:16px">Dépenses du chargement</h3><div id="deps">${(c.depenses||[]).map(depRow).join('')}</div><button type="button" class="btn sm" data-act="addDep">+ Ajouter une dépense</button>
+<div class="total" id="c-tot" style="margin-top:14px"></div>${actions}</form>`);
+$('#chargForm').onsubmit=e=>{e.preventDefault();saveCharg()};calcCharg();
+}
+const readDeps=()=>[...document.querySelectorAll('#deps .dep')].map(r=>({objet:r.querySelector('.d-o').value.trim(),qte:r.querySelector('.d-q').value.trim(),montant:num(r.querySelector('.d-m').value)})).filter(d=>d.objet||d.montant);
+function calcCharg(){const id=$('#chargForm').dataset.id,old=S.charg.find(x=>x.id===id),p=$('#c-prod').value;
+const c={prod:p,poids:num($('#c-poids').value),prixv:num($('#c-pv').value),depenses:readDeps()},k=calcC(c),dispo=stock(p)+(old&&old.prod===p?num(old.poids):0);
+$('#c-tot').innerHTML=`<div class="l"><span>Stock ${PROD[p].toLowerCase()} disponible</span><b class="${c.poids>dispo?'ko':''}">${KG(dispo)}${c.poids>dispo?' — insuffisant':''}</b></div>
+<div class="l"><span>Vente</span><b>${F(k.vente)}</b></div><div class="l"><span>Coût d'achat (${F(pmp(p))}/kg)</span><b>− ${F(k.cout)}</b></div><div class="l"><span>Total dépenses</span><b>− ${F(k.dep)}</b></div>
+<div class="l"><span>Marge</span><span class="big ${k.benef<0?'ko':'ok'}">${F(k.benef)}</span></div>`}
+function saveCharg(){const id=$('#chargForm').dataset.id,old=S.charg.find(x=>x.id===id),poids=num($('#c-poids').value);if(!poids){toast('Poids obligatoire');return}
+const c={id:id||uid(),ts:old?.ts||Date.now(),date:$('#c-date').value,prod:$('#c-prod').value,acheteur:$('#c-ach').value.trim(),camion:$('#c-cam').value.trim(),chauffeur:$('#c-chf').value.trim(),sacs:num($('#c-sacs').value)||'',poids,prixv:num($('#c-pv').value),encaisse:$('#c-enc').checked,depenses:readDeps()};
+if(old)Object.assign(old,c);else S.charg.push(c);save();close();render();toast('Chargement enregistré')}
+/* Inventaire */
+function inventaireForm(){open(`<h2>Inventaire du stock</h2><form id="iForm"><div class="f2"><div><label for="i-date">Date</label><input type="date" id="i-date" value="${today()}"></div><div><label for="i-prod">Produit</label><select id="i-prod"><option value="cacao">Cacao</option><option value="cafe">Café</option></select></div>
+<div><label for="i-kg">Kg réellement comptés</label><input id="i-kg" inputmode="decimal"></div><div><label for="i-note">Observation</label><input id="i-note" placeholder="Séchage, pertes…"></div></div><div class="total" style="margin-top:14px" id="i-info"></div>${actions}</form>`);
+$('#iForm').onsubmit=e=>{e.preventDefault();const p=$('#i-prod').value,kg=num($('#i-kg').value);if($('#i-kg').value.trim()===''){toast('Indiquez les kg comptés');return}
+S.inventaires.push({id:uid(),ts:Date.now(),date:$('#i-date').value,prod:p,compte:kg,ecart:Math.round((kg-stock(p))*10)/10,note:$('#i-note').value.trim()});save();close();render();toast('Inventaire enregistré')};calcInv()}
+function calcInv(){const p=$('#i-prod').value,th=stock(p),kg=$('#i-kg').value.trim();const e=num(kg)-th;
+$('#i-info').innerHTML=`<div class="l"><span>Stock calculé</span><b>${KG(th)}</b></div>${kg?`<div class="l"><span>Écart</span><b class="${e<0?'ko':'ok'}">${e>0?'+':''}${KG(e)}</b></div>`:''}`}
+/* Caisse et dépenses */
+function caisseForm(sens){open(`<h2>${sens==='in'?"Entrée d'argent":"Sortie d'argent"}</h2><form id="kForm"><div class="f2"><div><label for="k-date">Date</label><input type="date" id="k-date" value="${today()}"></div><div><label for="k-m">Montant (F)</label><input id="k-m" inputmode="numeric"></div></div>
+<div style="margin-top:12px"><label for="k-mot">Motif</label><input id="k-mot" list="k-list" placeholder="${sens==='in'?'Fonds de départ, avance exportateur…':'Dépôt en banque…'}"><datalist id="k-list">${(sens==='in'?['Fonds de départ','Avance de l\'exportateur','Retrait banque','Apport des membres']:['Dépôt en banque','Remboursement de prêt','Prélèvement'] ).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>${actions}</form>`);
+$('#kForm').onsubmit=e=>{e.preventDefault();const m=num($('#k-m').value);if(!m){toast('Montant obligatoire');return}S.caisse.push({id:uid(),ts:Date.now(),date:$('#k-date').value,sens,montant:m,motif:$('#k-mot').value.trim()});save();close();render();toast('Mouvement enregistré')}}
+const CATS=['Salaires','Carburant','Sacs et matériel','Loyer magasin','Électricité / eau','Téléphone / internet','Entretien','Impôts et taxes','Frais bancaires','Divers'];
+function depenseForm(id){const d=S.depenses.find(x=>x.id===id)||{date:today(),cat:'Divers'};justTmp=null;
+open(`<h2>${id?'Modifier la dépense':'Nouvelle dépense'}</h2><form id="dForm"><div class="f2"><div><label for="d-date">Date</label><input type="date" id="d-date" value="${d.date}"></div><div><label for="d-cat">Catégorie</label><select id="d-cat">${CATS.map(c=>`<option ${d.cat===c?'selected':''}>${c}</option>`).join('')}</select></div>
+<div><label for="d-m">Montant (F)</label><input id="d-m" inputmode="numeric" value="${esc(d.montant)}"></div><div><label for="d-lib">Libellé</label><input id="d-lib" value="${esc(d.lib)}"></div></div>
+<div style="margin-top:12px"><label for="d-just">Photo du justificatif ${d.just?'(déjà ajouté — en choisir une autre pour remplacer)':''}</label><input type="file" id="d-just" accept="image/*"></div>${actions}</form>`);
+$('#dForm').onsubmit=e=>{e.preventDefault();const m=num($('#d-m').value);if(!m){toast('Montant obligatoire');return}
+const n={id:id||uid(),ts:d.ts||Date.now(),date:$('#d-date').value,cat:$('#d-cat').value,lib:$('#d-lib').value.trim(),montant:m,just:justTmp||d.just||''};
+const o=S.depenses.find(x=>x.id===id);if(o)Object.assign(o,n);else S.depenses.push(n);save();close();render();toast('Dépense enregistrée')}}
+/* ---- Documents imprimables ---- */
+const head=()=>{const c=S.cfg;return `<div class="hd">${c.logo?`<img src="${esc(c.logo)}" alt="">`:''}<div><b style="font-size:17px">${esc(c.sigle||'')}</b><div>${esc(c.nom)}</div><div style="font-size:12px">${[c.code&&'Code : '+c.code,c.rccm&&'RCCM : '+c.rccm,c.adresse,c.ville,c.tel&&'Tél : '+c.tel].filter(Boolean).map(esc).join(' · ')}</div></div></div>`};
+const doc=(title,body)=>open(`<div class="row" style="margin-bottom:12px"><h2 class="sp" style="margin:0">Aperçu</h2><button class="btn" data-act="close">Fermer</button><button class="btn pri" data-act="print">Imprimer</button></div><div id="docv"><div class="doc">${head()}<h2>${title}</h2>${body}</div></div>`,true);
+const dots=v=>v?`<b>${esc(v)}</b>`:'………………………';
+const ident=p=>`M. ${dots(p.nom)}, né le ${p.naiss?dots(dtl(p.naiss)):'……/……/……'} à ${dots(p.lieu)}, CNI : ${dots(p.cni)}, Tél : ${dots(p.tel)}`;
+const fait=d=>`<p style="text-align:right">Fait à ${esc(S.cfg.ville||'……………')}, le ${dtl(d)}</p>`;
+const chef=()=>`${S.cfg.type==='Coopérative'?'LE DIRECTEUR':'LE GÉRANT'}${S.cfg.directeur?'<br><small style="font-weight:400;text-decoration:none">'+esc(S.cfg.directeur)+'</small>':''}`;
+const struct=()=>dots(S.cfg.sigle||S.cfg.nom);
+const dedCell=a=>ded(a)?KG(ded(a))+(a.tmode==='pct'?` (${fmt(a.tare)} %)`:''):'—';
+function recuAch(id){const a=S.achats.find(x=>x.id===id),p=person('ach',a.who),c=S.cfg,ce=CERT();
+doc("REÇU D'ACHAT DE "+PROD[a.prod].toUpperCase(),`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span>Reçu N° <b>R${a.date.replace(/-/g,'')}-${numJour('ach',a)}</b></span><span>Date : <b>${dtl(a.date)}</b></span></div>
+<table style="margin-top:14px"><tbody>
+<tr><th style="width:32%">Planteur (vendeur)</th><td colspan="3"><b>${esc(p.nom)}</b></td></tr>
+${ce?`<tr><th>Code producteur</th><td>${esc(a.code||p.code)||'—'}</td><th>Certification</th><td>${esc(a.certif||p.certif)||'Non certifié'}</td></tr>`:''}
+<tr><th>Téléphone</th><td>${esc(p.tel)||'—'}</td><th>N° CNI</th><td>${esc(p.cni)||'—'}</td></tr>
+<tr><th>Village / zone</th><td colspan="3">${esc(p.zone)||'—'}</td></tr></tbody></table>
+<table style="margin-top:14px"><thead><tr><th>Produit</th><th>Sacs</th><th>Poids brut</th><th>${esc(tLab())}</th><th>Poids net</th><th>Prix / kg</th><th>Montant</th></tr></thead><tbody>
+<tr><td>${PROD[a.prod]}</td><td style="text-align:right">${a.sacs||'—'}</td><td style="text-align:right">${a.brut?KG(a.brut):'—'}</td><td style="text-align:right">${dedCell(a)}</td><td style="text-align:right"><b>${KG(a.net)}</b></td><td style="text-align:right">${F(a.prix)}</td><td style="text-align:right"><b>${F(a.montant)}</b></td></tr>
+<tr><th colspan="6" style="text-align:left">MONTANT PAYÉ AU PLANTEUR</th><th style="text-align:right;font-size:15px">${F(a.montant)}</th></tr></tbody></table>
+<p style="margin-top:12px">Arrêté le présent reçu à la somme de <b>${esc(lettres(a.montant))} francs CFA</b>, payée ${a.paie&&a.paie!=='Espèces'?'par <b>'+esc(a.paie)+'</b>':'en <b>espèces</b>'}, pour l'achat de ${KG(a.net)} de ${PROD[a.prod].toLowerCase()}.</p>
+${fait(a.date)}<div style="margin-top:28px;text-align:right"><b style="text-decoration:underline">${chef()}</b><div style="font-size:12px;color:#555;margin-top:4px">Signature et cachet de ${esc(c.sigle||c.nom)}</div></div>
+<p style="margin-top:50px;font-size:12px;color:#555;text-align:center">Reçu remis au planteur — à conserver comme preuve de vente.</p>`)}
+function bonLiv(id){const a=S.livraisons.find(x=>x.id===id),p=PI(a.who),c=cpt(a.who);
+doc('BON DE LIVRAISON PISTEUR',`<p style="text-align:right">N° L${a.date.replace(/-/g,'')}-${numJour('liv',a)}</p>
+<p>Le pisteur ${ident(p)} a livré ce jour à ${struct()} :</p>
+<table><tbody><tr><th>Produit</th><td>${PROD[a.prod]}</td><th>Sacs</th><td>${a.sacs||'—'}</td></tr><tr><th>Poids brut</th><td>${a.brut?KG(a.brut):'—'}</td><th>${esc(tLab())}</th><td>${dedCell(a)}</td></tr><tr><th>Poids net</th><td><b>${KG(a.net)}</b></td><th>Prix</th><td>${F(a.prix)}/kg</td></tr><tr><th colspan="3">Valeur de la livraison</th><td><b>${F(a.montant)}</b></td></tr></tbody></table>
+<p style="margin-top:12px">Soit <b>${esc(lettres(a.montant))} francs CFA</b>, imputés sur son mandat.</p>
+<table><tbody><tr><th>Total mandats reçus</th><td style="text-align:right">${F(c.m)}</td></tr><tr><th>Total livré à ce jour</th><td style="text-align:right">${F(c.liv)} (${KG(c.kg)})</td></tr>${c.pay||c.rem?`<tr><th>Déjà réglé</th><td style="text-align:right">${F(c.pay-c.rem)}</td></tr>`:''}<tr><th>Situation</th><td style="text-align:right"><b>${soldePlain(c.solde)}</b></td></tr></tbody></table>
+${fait(a.date)}<div class="sig"><span>${chef()}</span><span>LE PISTEUR</span></div>`)}
+function recuMandat(id){const a=S.mandats.find(x=>x.id===id),p=PI(a.pid);
+doc('REÇU DE MANDAT',`<p>Je soussigné ${ident(p)}, pisteur, reconnais avoir reçu de ${struct()} un mandat de <b>${F(a.montant)}</b> CFA (en lettres : <b>${esc(lettres(a.montant))} francs CFA</b>)${a.motif?' — '+esc(a.motif):''}.</p>
+<p>Je m'engage à livrer du produit pour la valeur de ce mandat. Toute quantité livrée au-delà me sera payée ; tout montant non couvert par mes livraisons devra être remboursé.</p><p>Situation de mon compte à ce jour : <b>${soldePlain(cpt(a.pid).solde)}</b>.</p>${fait(a.date)}<div class="sig"><span>${chef()}</span><span>LE PISTEUR</span></div>`)}
+function recuRegl(id){const a=S.reglements.find(x=>x.id===id),p=PI(a.pid);
+doc(a.sens==='paye'?'REÇU DE PAIEMENT DU SURPLUS':'REÇU DE REMBOURSEMENT DE MANDAT',`${a.sens==='paye'
+?`<p>Je soussigné ${ident(p)}, pisteur, reconnais avoir reçu de ${struct()} la somme de <b>${F(a.montant)}</b> CFA (en lettres : <b>${esc(lettres(a.montant))} francs CFA</b>), représentant le surplus de mes livraisons au-delà de mon mandat.</p>`
+:`<p>${struct()} reconnaît avoir reçu du pisteur ${ident(p)} la somme de <b>${F(a.montant)}</b> CFA (en lettres : <b>${esc(lettres(a.montant))} francs CFA</b>), en remboursement de la partie de son mandat non couverte par ses livraisons.</p>`}
+<p>Situation du compte après cette opération : <b>${soldePlain(cpt(a.pid).solde)}</b>.</p>${fait(a.date)}<div class="sig"><span>${chef()}</span><span>LE PISTEUR</span></div>`)}
+function releve(pid){const p=PI(pid);
+const ops=[...S.mandats.filter(x=>x.pid===pid).map(x=>({date:x.date,ts:x.ts,l:'Mandat reçu'+(x.motif?' — '+x.motif:''),v:num(x.montant)})),...S.livraisons.filter(x=>x.who===pid).map(x=>({date:x.date,ts:x.ts,l:`Livraison ${PROD[x.prod].toLowerCase()} ${KG(x.net)} × ${F(x.prix)}`,v:-num(x.montant)})),...S.reglements.filter(x=>x.pid===pid).map(x=>({date:x.date,ts:x.ts,l:x.sens==='paye'?'Paiement du surplus':'Remboursement du pisteur',v:x.sens==='paye'?num(x.montant):-num(x.montant)}))].sort(byDate);
+let s=0;
+doc('RELEVÉ DE COMPTE PISTEUR — '+esc(p.nom),`<table><thead><tr><th>Date</th><th>Opération</th><th>Mandat / payé</th><th>Livré / remboursé</th><th>Situation</th></tr></thead><tbody>${ops.map(o=>{s+=o.v;return `<tr><td>${dt(o.date)}</td><td>${esc(o.l)}</td><td style="text-align:right">${o.v>0?F(o.v):''}</td><td style="text-align:right">${o.v<0?F(-o.v):''}</td><td>${soldePlain(s)}</td></tr>`}).join('')}</tbody></table>
+<p style="margin-top:14px">Situation finale : <b>${soldePlain(s)}</b>.</p>`)}
+const R2=v=>`<td style="text-align:right;white-space:nowrap">${v}</td>`;
+const tline=(lab,l,cls)=>`<tr${cls?` style="${cls}"`:''}><th colspan="4" style="text-align:left">${lab}</th><th style="text-align:right">${(sum(l,a=>a.brut)?fmt(sum(l,a=>a.brut)):'')}</th><th style="text-align:right">${sum(l,a=>a.sacs)||''}</th><th style="text-align:right">${sum(l,ded)?fmt(sum(l,ded)):''}</th><th style="text-align:right">${fmt(sum(l,a=>a.net))}</th><th style="text-align:right">${sum(l,a=>a.net)?fmt(sum(l,a=>a.montant)/sum(l,a=>a.net)):''}</th><th style="text-align:right">${Math.round(sum(l,a=>a.montant)).toLocaleString('fr-FR')}</th></tr>`;
+/* Fiche détaillée : prix unitaire juste avant le montant, sous-total par jour si plusieurs jours */
+function registre(kind,list,titre){const l=sortD(list),days=[...new Set(l.map(a=>a.date))],multi=days.length>1;
+const row=a=>`<tr><td>${dt(a.date)}</td><td>${numJour(kind,a)}</td><td>${esc(person(kind,a.who).nom)}</td><td>${PROD[a.prod]}</td>${R2(a.brut?fmt(a.brut):'')}${R2(a.sacs||'')}${R2(ded(a)?fmt(ded(a)):'')}${R2(fmt(a.net))}${R2(fmt(a.prix))}${R2(Math.round(a.montant).toLocaleString('fr-FR'))}</tr>`;
+const body=multi?days.map(d=>{const g=l.filter(a=>a.date===d);return g.map(row).join('')+tline('Sous-total du '+dtl(d),g,'background:#f6f6f6')}).join(''):l.map(row).join('');
+doc(titre,`${l.length?'':'<p>Aucune entrée sur cette période.</p>'}<table><thead><tr><th>Date</th><th>N°</th><th>Nom du ${K[kind].who.toLowerCase()}</th><th>Produit</th><th>Poids brut</th><th>Sacs</th><th>${esc(tLab())}</th><th>Poids net (kg)</th><th>Prix unitaire</th><th>Montant (F)</th></tr></thead><tbody>${body}
+${tline('TOTAL GÉNÉRAL',l)}</tbody></table>
+<p style="margin-top:6px;font-size:12px">${l.length} entrée(s)${multi?' sur '+days.length+' jours':''}. Dans les lignes de total, le prix unitaire est le prix moyen.</p>
+<p style="margin-top:10px">Arrêté à la somme de <b>${esc(lettres(sum(l,a=>a.montant)))} francs CFA</b> pour <b>${KG(sum(l,a=>a.net))}</b>.</p>
+<div class="sig"><span>LE MAGASINIER</span><span>${chef()}</span></div>`)}
+/* Fiche récapitulative : regroupe toutes les entrées (pisteurs et planteurs), une ligne par fournisseur */
+function recap(titre){const pr=flt.prod,f=a=>inR(a.date)&&(!pr||a.prod===pr);
+const grp=kind=>S[K[kind].pers].map(p=>{const l=S[K[kind].list].filter(a=>a.who===p.id&&f(a));return{p,l,kg:sum(l,a=>a.net),m:sum(l,a=>a.montant)}}).filter(x=>x.l.length).sort((a,b)=>b.kg-a.kg);
+const G={liv:grp('liv'),ach:grp('ach')};
+const blk=(kind,lab)=>{const g=G[kind];if(!g.length)return '';const kg=sum(g,x=>x.kg),m=sum(g,x=>x.m);
+return `<tr><th colspan="7" style="text-align:left;background:#e8e2dc">${lab}</th></tr>${g.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.p.nom)}</td>${R2(x.l.length)}${R2(sum(x.l,a=>a.sacs)||'')}${R2(fmt(x.kg))}${R2(fmt(x.m/x.kg))}${R2(Math.round(x.m).toLocaleString('fr-FR'))}</tr>`).join('')}
+<tr style="background:#f6f6f6"><th colspan="2" style="text-align:left">Sous-total ${lab.toLowerCase()}</th><th style="text-align:right">${sum(g,x=>x.l.length)}</th><th style="text-align:right">${sum(g,x=>sum(x.l,a=>a.sacs))||''}</th><th style="text-align:right">${fmt(kg)}</th><th style="text-align:right">${fmt(m/kg)}</th><th style="text-align:right">${Math.round(m).toLocaleString('fr-FR')}</th></tr>`};
+const all=[...G.liv,...G.ach],kg=sum(all,x=>x.kg),m=sum(all,x=>x.m),n=sum(all,x=>x.l.length);
+doc(titre,`${all.length?'':'<p>Aucune entrée sur cette période.</p>'}<table><thead><tr><th>N°</th><th>Nom</th><th>Livraisons</th><th>Sacs</th><th>Poids net (kg)</th><th>Prix unitaire moyen</th><th>Montant (F)</th></tr></thead><tbody>${blk('liv','PISTEURS')}${blk('ach','PLANTEURS')}
+<tr><th colspan="2" style="text-align:left">TOTAL GÉNÉRAL</th><th style="text-align:right">${n}</th><th style="text-align:right">${sum(all,x=>sum(x.l,a=>a.sacs))||''}</th><th style="text-align:right">${fmt(kg)}</th><th style="text-align:right">${kg?fmt(m/kg):''}</th><th style="text-align:right">${Math.round(m).toLocaleString('fr-FR')}</th></tr></tbody></table>
+<p style="margin-top:10px">Arrêté à la somme de <b>${esc(lettres(m))} francs CFA</b> pour <b>${KG(kg)}</b>${pr?' de '+PROD[pr].toLowerCase():''}.</p>
+<div class="sig"><span>LE MAGASINIER</span><span>${chef()}</span></div>`)}
+/* Fenêtre de choix de la période */
+function ficheForm(){open(`<h2>Imprimer une fiche sur une période</h2><form id="fForm"><div class="f2"><div><label for="f-from">Du</label><input type="date" id="f-from" value="${flt.from||today()}"></div><div><label for="f-to">Au</label><input type="date" id="f-to" value="${flt.to||today()}"></div>
+<div><label for="f-prod">Produit</label><select id="f-prod"><option value="">Cacao et café</option><option value="cacao" ${flt.prod==='cacao'?'selected':''}>Cacao</option><option value="cafe" ${flt.prod==='cafe'?'selected':''}>Café</option></select></div></div>
+<div style="display:grid;gap:10px;margin-top:18px"><button type="button" class="btn pri" data-act="fDet">Fiche détaillée des entrées des pisteurs</button><button type="button" class="btn pri" data-act="fRec">Fiche récapitulative (tous : pisteurs et planteurs)</button><button type="button" class="btn" data-act="fAch">Fiche détaillée des achats planteurs</button><button type="button" class="btn" data-act="close">Annuler</button></div></form>`)}
+const readF=()=>{flt.from=$('#f-from').value;flt.to=$('#f-to').value;flt.prod=$('#f-prod').value;if(flt.from&&flt.to&&flt.from>flt.to){toast('La date de début est après la date de fin');return false}return true};
+function ficheCharg(id){const c=S.charg.find(x=>x.id===id),k=calcC(c);
+doc('FICHE DE SUIVI CHARGEMENT '+PROD[c.prod].toUpperCase(),`<p>Date : <b>${dtl(c.date)}</b> · Acheteur : <b>${esc(c.acheteur)}</b> · Camion : <b>${esc(c.camion)}</b> · Chauffeur : <b>${esc(c.chauffeur)}</b></p><p>Sacs : <b>${c.sacs||'—'}</b> · Poids net : <b>${KG(c.poids)}</b> · Prix de vente : <b>${F(c.prixv)}/kg</b> · Vente : <b>${F(k.vente)}</b> (${c.encaisse?'encaissée':'à encaisser'})</p>
+<table><thead><tr><th>Objets</th><th>Quantité</th><th>Montant</th></tr></thead><tbody>${(c.depenses||[]).map(d=>`<tr><td>${esc(d.objet)}</td><td>${esc(d.qte)}</td><td style="text-align:right">${F(d.montant)}</td></tr>`).join('')}<tr><th colspan="2" style="text-align:left">TOTAL DÉPENSES</th><th style="text-align:right">${F(k.dep)}</th></tr></tbody></table>
+<p style="margin-top:14px">Coût d'achat : ${F(k.cout)} · <b>Marge : ${F(k.benef)}</b></p>`)}
+function journalCaisse(){const all=flux(),before=sum(all.filter(x=>flt.from&&x.date<flt.from),x=>x.v),l=all.filter(x=>inR(x.date));let s=before;
+doc('JOURNAL DE CAISSE'+periodTxt(),`<table><thead><tr><th>Date</th><th>Libellé</th><th>Entrée</th><th>Sortie</th><th>Solde</th></tr></thead><tbody>${flt.from?`<tr><td></td><td><i>Report</i></td><td></td><td></td><td style="text-align:right">${F(before)}</td></tr>`:''}${l.map(x=>{s+=x.v;return `<tr><td>${dt(x.date)}</td><td>${esc(x.lib)}</td><td style="text-align:right">${x.v>0?F(x.v):''}</td><td style="text-align:right">${x.v<0?F(-x.v):''}</td><td style="text-align:right">${F(s)}</td></tr>`}).join('')}
+<tr><th colspan="2" style="text-align:left">TOTAUX</th><th style="text-align:right">${F(sum(l.filter(x=>x.v>0),x=>x.v))}</th><th style="text-align:right">${F(-sum(l.filter(x=>x.v<0),x=>x.v))}</th><th style="text-align:right">${F(s)}</th></tr></tbody></table>`)}
+const inPeriod=l=>l.filter(a=>inR(a.date)&&(!flt.prod||a.prod===flt.prod));
+/* ---- Démo : fiche de pisteur du 3/9/26 ---- */
+function demo(){
+S=DEF();S.cfg={type:'Coopérative',sigle:'SCOOP-BCCM',nom:'Société Coopérative le Bon Café-Cacao de Mahapleu',code:'Sc101492',ville:'Mahapleu',campagne:'2026-2027',prix:{cacao:1200,cafe:0},tare:{mode:'kg',label:'Tare',cacao:1,cafe:1},certif:{on:false,list:'Rainforest Alliance, Fairtrade'}};
+const rows=[['PORGO OUSSENI',1200,406],['BORIS',1200,338],['PT',1200,491],['SYLVAIN',1200,728],['AMED NOUGOU',1240,5097],['GUEY',1225,266],['PT',1200,150],['PT',1200,97],['PT',1200,57],['MOUSTAPHA',1225,389],['CIRILLE',1235,958],['KEITA',1240,928],['IND + TOLE - BORIS',1228,2030],['AMED NOUGOU',1240,801]];
+const ids={};let t=Date.now();
+for(const[n,prix,net]of rows){if(!ids[n]){ids[n]=uid();S.pisteurs.push({id:ids[n],nom:n,tel:'',cni:'',naiss:'',lieu:'',zone:'',prix:{cacao:prix,cafe:''}})}
+S.livraisons.push({id:uid(),ts:t++,date:'2026-09-03',prod:'cacao',who:ids[n],prix,brut:'',sacs:'',tare:1,tmode:'kg',net,montant:net*prix})}
+flt.date='2026-09-03';save();location.hash='#mandats';render();toast('Exemple chargé : fiche de pisteur du 3/9/26')}
+/* ---- Actions ---- */
+const A={
+close,demo,start(){const c=readStruct();if(!c.nom){toast('Le nom de la structure est obligatoire');$('#s-nom').focus();return}S.cfg=c;save();render();toast('Bienvenue !')},
+liv:id=>weighForm('liv',id),ach:id=>weighForm('ach',id),person:(id,b)=>personForm(b.dataset.kind,id),mandat:mandatForm,regl:(id,b)=>reglForm(id,b.dataset.pid),charg:chargForm,
+inventaire:inventaireForm,caisseIn:()=>caisseForm('in'),caisseOut:()=>caisseForm('out'),depense:depenseForm,
+voirJust(id){const d=S.depenses.find(x=>x.id===id);doc('JUSTIFICATIF — '+esc(d.cat),`<p>${dtl(d.date)} · ${esc(d.lib)} · <b>${F(d.montant)}</b></p><img class="just" src="${esc(d.just)}" alt="Justificatif">`)},
+recuAch,bonLiv,recuMandat,recuRegl,releve,ficheCharg,printCaisse:journalCaisse,histo:id=>registre('ach',S.achats.filter(a=>a.who===id),'HISTORIQUE — '+esc(person('ach',id).nom)),
+allDates(){flt.date='';render()},
+fiche:ficheForm,
+fDet(){if(!readF())return;registre('liv',inPeriod(S.livraisons),'FICHE DES ENTRÉES DES PISTEURS'+periodTxt()+(flt.prod?' — '+PROD[flt.prod].toUpperCase():''))},
+fRec(){if(!readF())return;recap('FICHE RÉCAPITULATIVE DES ENTRÉES'+periodTxt()+(flt.prod?' — '+PROD[flt.prod].toUpperCase():''))},
+fAch(){if(!readF())return;registre('ach',inPeriod(S.achats),'FICHE DES ACHATS PLANTEURS'+periodTxt()+(flt.prod?' — '+PROD[flt.prod].toUpperCase():''))},
+printRecap(){recap('FICHE RÉCAPITULATIVE DES ENTRÉES'+periodTxt())},
+printFiche(){registre('liv',byFlt(S.livraisons),'FICHE DE PISTEUR'+(flt.date?' — '+dtl(flt.date):''))},
+printAch(){registre('ach',byFlt(S.achats),'REGISTRE DES ACHATS PLANTEURS'+(flt.date?' — '+dtl(flt.date):''))},
+printLivP(){registre('liv',inPeriod(S.livraisons),'FICHE DES ENTRÉES DES PISTEURS'+periodTxt())},
+printAchP(){registre('ach',inPeriod(S.achats),'REGISTRE DES ACHATS PLANTEURS'+periodTxt())},
+print(){$('#printzone').innerHTML=$('#docv').innerHTML;try{window.print()}catch(e){}},
+prix(){open(`<h2>Prix du jour</h2><form id="prForm"><div class="f2"><div><label for="pr-c">Cacao (F/kg)</label><input id="pr-c" inputmode="numeric" value="${esc(S.cfg.prix?.cacao)}"></div><div><label for="pr-f">Café (F/kg)</label><input id="pr-f" inputmode="numeric" value="${esc(S.cfg.prix?.cafe)}"></div></div><p class="muted">Les pisteurs qui ont un prix convenu gardent leur prix.</p>${actions}</form>`);
+$('#prForm').onsubmit=e=>{e.preventDefault();S.cfg.prix={cacao:num($('#pr-c').value),cafe:num($('#pr-f').value)};save();close();render();toast('Prix mis à jour')}},
+del(id,b){const k=b.dataset.k;ask('Supprimer cette ligne ? Les stocks, comptes et la caisse seront recalculés.',()=>{S[k]=S[k].filter(a=>a.id!==id);save();render();toast('Supprimé')})},
+addDep(){$('#deps').insertAdjacentHTML('beforeend',depRow({}));calcCharg()},
+rmDep(_,b){b.closest('.dep').remove();calcCharg()},
+saveStruct(){const c=readStruct();if(!c.nom){toast('Nom obligatoire');return}S.cfg=c;logoTmp=null;save();render();toast('Paramètres enregistrés')},
+copyBk(){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast('Sauvegarde copiée'),()=>toast('Copie refusée par le navigateur'))},
+dlBk(){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='sas-coop-'+today()+'.json';a.click()}catch(e){toast('Téléchargement impossible ici')}},
+restore(){let d;try{d=JSON.parse($('#bk-in').value)}catch(e){toast('Sauvegarde illisible');return}if(!d||!d.cfg){toast("Ce n'est pas une sauvegarde SAS COOP");return}
+ask('Remplacer toutes les données actuelles par cette sauvegarde ?',()=>{S={...DEF(),...d};save();location.reload()})},
+reset(){ask('Effacer définitivement toutes les données ? Cette action ne peut pas être annulée.',()=>{S=DEF();save();location.hash='';render()})}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;e.preventDefault();A[b.dataset.act]?.(b.dataset.id,b)});
+render();
+}
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+</script>
+</body>
+</html>
